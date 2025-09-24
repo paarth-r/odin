@@ -21,7 +21,7 @@ class ReplicateService: ObservableObject {
     
     private init() {}
     
-    struct ConversationMessage {hell
+    struct ConversationMessage {
         let role: String // "user" or "assistant"
         let content: String
         let timestamp: Date
