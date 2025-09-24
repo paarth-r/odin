@@ -271,7 +271,7 @@ struct EventListView: View {
         events.filter { event in
             if event.type.isReminder {
                 if case .reminder(let completed) = event.type {
-                    return !completed || !Defaults[.hideCompletedReminders]
+                    return true
                 }
             }
             return true

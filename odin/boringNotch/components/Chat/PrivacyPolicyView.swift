@@ -1,8 +1,7 @@
 //
 //  PrivacyPolicyView.swift
-//  boringNotch
+//  odin
 //
-//  Created by Claude Code on 08/23/24.
 //
 
 import SwiftUI
@@ -14,7 +13,7 @@ struct PrivacyPolicyView: View {
         VStack(spacing: 0) {
             // Header
             HStack {
-                Text("Privacy Policy")
+                Text("Terms and Conditions")
                     .font(.headline)
                     .fontWeight(.semibold)
                 

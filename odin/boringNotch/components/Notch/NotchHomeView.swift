@@ -133,7 +133,7 @@ struct MusicControlsView: View {
             playbackControls
         }
         .buttonStyle(PlainButtonStyle())
-        .frame(minWidth: Defaults[.showMirror] && Defaults[.showCalendar] ? 140 : 180)
+        .frame(minWidth: Defaults[.showMirror] && Defaults[.showNotes] ? 140 : 180)
     }
 
     private var songInfoAndSlider: some View {
@@ -259,15 +259,15 @@ struct NotchHomeView: View {
     }
     
     private var showShuffleAndRepeat: Bool {
-        !(shouldShowCamera && Defaults[.showCalendar]) && Defaults[.showShuffleAndRepeat]
+        !(shouldShowCamera && Defaults[.showNotes]) && Defaults[.showShuffleAndRepeat]
     }
 
     private var mainContent: some View {
-        HStack(alignment: .top, spacing: (shouldShowCamera && Defaults[.showCalendar]) ? 10 : 15) {
+        HStack(alignment: .top, spacing: (shouldShowCamera && Defaults[.showNotes]) ? 10 : 15) {
             MusicPlayerView(albumArtNamespace: albumArtNamespace, showShuffleAndRepeat: showShuffleAndRepeat)
 
-            if Defaults[.showCalendar] {
-                CalendarView()
+            if Defaults[.showNotes] {
+                InlineNotesView()
                     .frame(width: shouldShowCamera ? 170 : 215)
                     .onHover { isHovering in
                         vm.isHoveringCalendar = isHovering
@@ -413,3 +413,138 @@ struct CustomSlider: View {
         }
     }
 }
+
+// MARK: - Simple Text Persistence
+
+@MainActor
+class TextPersistenceManager: ObservableObject {
+    static let shared = TextPersistenceManager()
+    
+    @Published var text: String = ""
+    
+    private let textKey = "persistentText"
+    
+    private init() {
+        loadText()
+    }
+    
+    func updateText(_ newText: String) {
+        text = newText
+        saveText()
+    }
+    
+    private func loadText() {
+        text = UserDefaults.standard.string(forKey: textKey) ?? ""
+    }
+    
+    private func saveText() {
+        UserDefaults.standard.set(text, forKey: textKey)
+    }
+}
+
+// MARK: - Inline Notes View
+
+struct InlineNotesView: View {
+    @EnvironmentObject var vm: BoringViewModel
+    @ObservedObject private var textManager = TextPersistenceManager.shared
+    @State private var isEditing = false
+    @FocusState private var isTextFieldFocused: Bool
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            // Header with title and edit button
+            HStack {
+                Text("Notes")
+                    .font(.title3)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.white)
+                
+                Spacer()
+                
+                Button(action: {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        isEditing.toggle()
+                        if isEditing {
+                            enableWindowFocus()
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                isTextFieldFocused = true
+                            }
+                        } else {
+                            disableWindowFocus()
+                        }
+                    }
+                }) {
+                    Image(systemName: isEditing ? "checkmark" : "pencil")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(.white)
+                        .frame(width: 24, height: 24)
+                        .background(Color.accentColor.opacity(0.2))
+                        .clipShape(Circle())
+                }
+                .buttonStyle(PlainButtonStyle())
+            }
+            .padding(.horizontal, 8)
+            .padding(.bottom, 8)
+            
+            // Text editor
+            if isEditing {
+                TextField("Start typing...", text: $textManager.text, axis: .vertical)
+                    .focused($isTextFieldFocused)
+                    .font(.callout)
+                    .foregroundColor(.white)
+                    .textFieldStyle(PlainTextFieldStyle())
+                    .background(Color.white.opacity(0.1))
+                    .cornerRadius(8)
+                    .padding(.horizontal, 8)
+                    .lineLimit(1...10)
+                    .onChange(of: textManager.text) { _, newValue in
+                        textManager.updateText(newValue)
+                    }
+                    .onAppear {
+                        enableWindowFocus()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            isTextFieldFocused = true
+                        }
+                    }
+                    .simultaneousGesture(
+                        TapGesture()
+                            .onEnded { _ in
+                                enableWindowFocus()
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                    isTextFieldFocused = true
+                                }
+                            }
+                    )
+            } else {
+                ScrollView(.vertical, showsIndicators: false) {
+                    Text(textManager.text.isEmpty ? "Tap the pencil to start writing..." : textManager.text)
+                        .font(.callout)
+                        .foregroundColor(textManager.text.isEmpty ? Color(white: 0.65) : .white)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                }
+                .background(Color.white.opacity(0.05))
+                .cornerRadius(8)
+                .padding(.horizontal, 8)
+            }
+        }
+        .listRowBackground(Color.clear)
+        .frame(height: 120)
+    }
+    
+    private func enableWindowFocus() {
+        if let window = NSApplication.shared.windows.first(where: { $0 is BoringNotchWindow }) as? BoringNotchWindow {
+            window.enableKeyWindow()
+            window.makeKey()
+            window.makeFirstResponder(nil)
+        }
+    }
+    
+    private func disableWindowFocus() {
+        if let window = NSApplication.shared.windows.first(where: { $0 is BoringNotchWindow }) as? BoringNotchWindow {
+            window.disableKeyWindow()
+        }
+    }
+}
+

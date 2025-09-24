@@ -37,6 +37,9 @@ struct SettingsView: View {
                 NavigationLink(value: "Media") {
                     Label("Media", systemImage: "play.laptopcomputer")
                 }
+                NavigationLink(value: "Notes") {
+                    Label("Notes", systemImage: "note.text")
+                }
                 NavigationLink(value: "AI Chat") {
                     Label("AI Chat", systemImage: "message.badge.waveform")
                 }
@@ -82,6 +85,8 @@ struct SettingsView: View {
                     Appearance()
                 case "Media":
                     Media()
+                case "Notes":
+                    NotesSettings()
                 case "AI Chat":
                     AIChatSettings()
                 case "HUD":
@@ -577,7 +582,7 @@ struct Media: View {
 }
 
 struct AIChatSettings: View {
-    @AppStorage("showCalendar") var showAIChat: Bool = false
+    @AppStorage("showAIChat") var showAIChat: Bool = false
     @AppStorage("replicateAPIKey") var replicateAPIKey: String = ""
     @State private var showingAPIKeyField = false
     @State private var tempAPIKey = ""
@@ -1265,6 +1270,23 @@ func warningBadge(_ text: String, _ description: String) -> some View {
             }
             Spacer()
         }
+    }
+}
+
+struct NotesSettings: View {
+    @Default(.showNotes) var showNotes
+    
+    var body: some View {
+        Form {
+            Section {
+                Defaults.Toggle("Show notes in notch", key: .showNotes)
+            } header: {
+                Text("General")
+            } footer: {
+                Text("A simple text editor that persists your notes across notch opens.")
+            }
+        }
+        .navigationTitle("Notes")
     }
 }
 
