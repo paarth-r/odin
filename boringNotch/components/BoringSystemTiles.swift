@@ -1,10 +1,3 @@
-//
-//  BoringSystemTiles.swift
-//  boringNotch
-//
-//  Created by Harsh Vardhan  Goswami  on 16/08/24.
-//
-
 import Foundation
 import SwiftUI
 import Defaults

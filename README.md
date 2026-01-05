@@ -1,178 +1,156 @@
-<h1 align="center">
-  <br>
-  <a href="http://thebored.name"><img src="https://framerusercontent.com/images/RFK4vs0kn8pRMuOO58JeyoemXA.png?scale-down-to=256" alt="Boring Notch" width="150"></a>
-  <br>
-  Boring Notch
-  <br>
-</h1>
+# odinv2
 
+A sophisticated macOS notch utility application that transforms your MacBook's notch into a powerful, interactive control center with AI chat capabilities.
 
-<p align="center">
-  <a title="Crowdin" target="_blank" href="https://crowdin.com/project/boring-notch"><img src="https://badges.crowdin.net/boring-notch/localized.svg"></a>
-  <img src="https://github.com/TheBoredTeam/boring.notch/actions/workflows/cicd.yml/badge.svg" alt="TheBoringNotch Build & Test" style="margin-right: 10px;" />
-  <a href="https://discord.gg/c8JXA7qrPm">
-    <img src="https://dcbadge.limes.pink/api/server/https://discord.gg/c8JXA7qrPm?style=flat" alt="Discord Badge" />
-  </a>
-</p>
+## Overview
 
-<!--Welcome to **Boring.Notch**, the coolest way to make your MacBook's notch the star of the show! Forget about those boring status bars—our notch turns into a dynamic music control center, complete with a snazzy visualizer and all the music controls you need. It's like having a mini concert right at the top of your screen! -->
+odinv2 extends the functionality of your MacBook's notch, providing an elegant and intuitive interface for music control, calendar integration, file management, and AI-powered conversations—all accessible directly from your menu bar.
 
-Say hello to **Boring Notch**, the coolest way to make your MacBook’s notch the star of the show! Say goodbye to boring status bars: with Boring Notch, your notch transforms into a dynamic music control center, complete with a vibrant visualizer and all the essential music controls you need. But that’s just the start! Boring Notch also offers calendar integration, a handy file shelf with AirDrop support and more!
+## Features
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/2d5f69c1-6e7b-4bc2-a6f1-bb9e27cf88a8" alt="Demo GIF" />
-</p>
+### 🎵 Media Control
+- **Music Player Integration** - Control Apple Music, Spotify, and YouTube Music
+- **Visual Audio Spectrum** - Real-time music visualizer with customizable colors
+- **Playback Controls** - Play, pause, skip, shuffle, and repeat functionality
+- **Album Art Display** - Beautiful album artwork with lighting effects
 
-<!--https://github.com/user-attachments/assets/19b87973-4b3a-4853-b532-7e82d1d6b040-->
----
-<!--## Table of Contents
-- [Installation](#installation)
-- [Usage](#usage)
-- [Roadmap](#-roadmap)
-- [Building from Source](#building-from-source)
-- [Contributing](#-contributing)
-- [Join our Discord Server](#join-our-discord-server)
-- [Star History](#star-history)
-- [Buy us a coffee!](#buy-us-a-coffee)
-- [Acknowledgments](#-acknowledgments)-->
+### 📅 Calendar Integration
+- **Event Display** - View upcoming calendar events directly in the notch
+- **Multi-Calendar Support** - Integrate with all your calendar accounts
+- **Quick Access** - Hover to see your schedule without leaving your workflow
+
+### 💬 AI Chat
+- **Claude 4 Sonnet Integration** - Powered by Anthropic's Claude via Replicate API
+- **Conversation Memory** - Maintains context across your chat sessions
+- **Persistent History** - Chat history saved locally and restored on app restart
+- **Copy & Paste** - Easy message copying and clipboard integration
+
+### 📚 File Management
+- **Shelf Feature** - Drag and drop files directly into the notch
+- **AirDrop Integration** - Seamless file sharing capabilities
+- **Quick Access** - Organize and manage files without opening Finder
+
+### 🔋 System Monitoring
+- **Battery Status** - Real-time battery level and charging status
+- **Power Notifications** - Alerts for charging and low battery states
+- **Energy Efficiency** - Optimized for minimal system impact
+
+### ⚙️ Customization
+- **Gesture Controls** - Customizable swipe gestures for opening/closing
+- **Appearance Options** - Customize colors, sizes, and visual effects
+- **HUD Replacements** - Replace system HUDs with notch-based controls
+- **Multi-Display Support** - Works across all connected displays
+
+## System Requirements
+
+- **macOS 14 Sonoma** or later
+- **Apple Silicon** or Intel Mac
+- **Notch-equipped MacBook** (for full feature set)
 
 ## Installation
 
-**System Requirements:**  
-- macOS **14 Sonoma** or later  
-- Apple Silicon or Intel Mac
+### Building from Source
 
----
-> [!IMPORTANT]
-> We don't have an Apple Developer account yet. The application will show a popup on first launch that the app is from an unidentified developer.
-> 1. Click **OK** to close the popup.
-> 2. Open **System Settings** > **Privacy & Security**.
-> 3. Scroll down and click **Open Anyway** next to the warning about the app.
-> 4. Confirm your choice if prompted.
->
-> You only need to do this once.
+#### Prerequisites
 
+- macOS 14 Sonoma or later
+- Xcode 16 or later
+- Swift 5.9 or later
 
-### Option 1: Download and Install Manually
-<a href="https://github.com/TheBoredTeam/boring.notch/releases/latest/download/boringNotch.dmg" target="_self"><img width="200" src="https://github.com/user-attachments/assets/e3179be1-8416-4b8a-b417-743e1ecc67d6" alt="Download for macOS" /></a>
+#### Build Instructions
 
----
-
-### Option 2: Install via Homebrew
-
-You can also install the app using [Homebrew](https://brew.sh):
-
-```bash
-brew install --cask TheBoredTeam/boring-notch/boring-notch --no-quarantine
-```
-
-## Usage
-
-- Launch the app, and voilà—your notch is now the coolest part of your screen.
-- Hover over the notch to see it expand and reveal all its secrets.
-- Use the controls to manage your music like a rockstar.
-
-## 📋 Roadmap
-- [x] Playback live activity 🎧
-- [x] Calendar integration 📆
-- [x] Mirror 📷
-- [x] Charging indicator and current percentage 🔋
-- [x] Customizable gesture control 👆🏻
-- [x] Shelf functionality with AirDrop 📚
-- [x] Notch sizing customization, finetuning on different display sizes 🖥️
-- [ ] Reminders integration ☑️
-- [ ] Customizable Layout options 🛠️
-- [ ] Extension system 🧩
-- [ ] System HUD replacements (volume, brightness, backlight) 🎚️💡⌨️
-- [ ] Notifications (under consideration) 🔔
-<!-- - [ ] Clipboard history manager 📌 `Extension` -->
-<!-- - [ ] Download indicator of different browsers (Safari, Chromium browsers, Firefox) 🌍 `Extension`-->
-<!-- - [ ] Customizable function buttons 🎛️ -->
-<!-- - [ ] App switcher 🪄 -->
-
-<!-- ## 🧩 Extensions
-> [!NOTE]
-> We’re hard at work on some awesome extensions! Stay tuned, and we’ll keep you updated as soon as they’re released. -->
-
-## Building from Source
-
-### Prerequisites
-
-- **macOS 14 or later**: If you’re not on the latest macOS, we might need to send a search party.
-- **Xcode 16 or later**: This is where the magic happens, so make sure it’s up-to-date.
-
-### Installation
-
-1. **Clone the Repository**:
+1. **Clone the Repository**
    ```bash
-   git clone https://github.com/TheBoredTeam/boring.notch.git
-   cd boring.notch
+   git clone https://github.com/paarth-r/odin.git
+   cd odin/boring.notch
    ```
 
-2. **Open the Project in Xcode**:
+2. **Open in Xcode**
    ```bash
    open boringNotch.xcodeproj
    ```
 
-3. **Build and Run**:
-    - Click the "Run" button or press `Cmd + R`. Watch the magic unfold!
+3. **Build and Run**
+   - Select your target device in Xcode
+   - Press `Cmd + R` or click the Run button
+   - The app will build and launch automatically
 
-## 🤝 Contributing
+## Configuration
 
-We’re all about good vibes and awesome contributions! Here’s how you can join the fun:
+### AI Chat Setup
 
-1. **Fork the Repo**: Click that shiny "Fork" button and make your own version.
-2. **Clone Your Fork**:
-   ```bash
-   git clone https://github.com/{your-name}/boring.notch.git
-   # Replace {your-name} with your GitHub username
-   ```
-3. **Make sure to use the `dev` branch as base.**
-4. **Create a New Branch**:
-   ```bash
-   git checkout -b feature/{your-feature-name}
-   # Replace {your-feature-name} with a descriptive and concise name for your branch
-   # It is best practice to use only alphanumeric characters, write words in lowercase
-   # and seperate words with a single hyphen
-   ```
-5. **Make Your Changes**: Add that feature or fix that bug.
-6. **Commit Your Changes**:
-   ```bash
-   git commit -m "insert descriptive message here"
-   ```
-7. **Push to Your Fork**:
-   ```bash
-   git push origin feature/{your-feature-name}
-   # Remember to replace {your-feature-name} with the name you chose
-   ```
-8. **Create a Pull Request**: Head to the original repository and click on "New Pull Request." Fill in the required details, **make sure the base branch is set to `dev`**, and submit your PR. Let’s see what you’ve got!
+To enable the AI chat feature:
 
-## Join our Discord Server
+1. Obtain a Replicate API key from [Replicate](https://replicate.com/account/api-tokens)
+2. Launch odinv2
+3. Navigate to the **Chat** tab in the notch
+4. Enter your API key when prompted
+5. Start conversing with Claude!
 
-<a href="https://discord.gg/GvYcYpAKTu" target="_blank"><img src="https://iili.io/28m3GHv.png" alt="Join The Boring Server!" style="height: 60px !important;width: 217px !important;" ></a>
+The chat feature uses Claude 4 Sonnet via Replicate's API, providing intelligent, context-aware responses while maintaining your conversation history locally.
 
-## Star History
+## Usage
 
-<a href="https://www.star-history.com/#TheBoredTeam/boring.notch&Timeline">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline" />
-   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=TheBoredTeam/boring.notch&type=Timeline" />
- </picture>
-</a>
+### Basic Navigation
 
-## Buy us a coffee!
+- **Hover** over the notch to expand and reveal controls
+- **Click** the notch to toggle open/closed state
+- **Swipe** down to open (if gestures are enabled)
+- **Swipe** up to close (if enabled)
 
-<a href="https://www.buymeacoffee.com/jfxh67wvfxq" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-red.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a>
+### Tab Navigation
 
-## 🎉 Acknowledgments
+- **Home** - Music controls, calendar, and camera preview
+- **Shelf** - File management and AirDrop
+- **Chat** - AI conversation interface
 
-We would like to express our appreciation to the developers of [NotchDrop](https://github.com/Lakr233/NotchDrop), an open-source project that has been instrumental in developing the "Shelf" feature in Boring Notch. Special thanks to Lakr233 for their contributions to NotchDrop, and to [Hugo Persson](https://github.com/Hugo-Persson) for integrating it into our project.
+### Keyboard Shortcuts
 
-### Icon credits: [@maxtron95](https://github.com/maxtron95)
-### Website credits: [@himanshhhhuv](https://github.com/himanshhhhuv)
+Customizable keyboard shortcuts available in Settings for quick access to all features.
 
-- **SwiftUI**: For making us look like coding wizards.
-- **You**: For being awesome and checking out **boring.notch**!
+## Architecture
 
+odinv2 is built with modern Swift and SwiftUI, following clean architecture principles:
 
+- **Modular Design** - Feature-based component organization
+- **Observable Pattern** - Reactive state management with Combine
+- **Service Layer** - Separated business logic and API interactions
+- **Extension System** - Extensible architecture for future features
+
+## Privacy & Security
+
+- **Local Storage** - All data stored locally on your device
+- **No Telemetry** - Zero data collection or tracking
+- **API Key Security** - API keys stored securely in UserDefaults
+- **Conversation Privacy** - Chat history never leaves your Mac
+
+## Contributing
+
+We welcome contributions! Please follow these guidelines:
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## License
+
+This project is based on the original boring.notch by TheBoredTeam. Please refer to the LICENSE file for details.
+
+## Acknowledgments
+
+- Built upon the excellent foundation of [boring.notch](https://github.com/TheBoredTeam/boring.notch)
+- AI capabilities powered by [Anthropic Claude](https://www.anthropic.com) via [Replicate](https://replicate.com)
+- Music integration inspired by modern macOS design patterns
+
+## Support
+
+For issues, feature requests, or questions:
+
+- **GitHub Issues**: [https://github.com/paarth-r/odin/issues](https://github.com/paarth-r/odin/issues)
+- **Repository**: [https://github.com/paarth-r/odin](https://github.com/paarth-r/odin)
+
+---
+
+**odinv2** - Elevating your MacBook notch experience.

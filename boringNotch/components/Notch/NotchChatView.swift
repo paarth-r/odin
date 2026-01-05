@@ -1,10 +1,3 @@
-//
-//  NotchChatView.swift
-//  boringNotch
-//
-//  AI Chat View with Claude 4 Sonnet via Replicate
-//
-
 import SwiftUI
 import AppKit
 
@@ -66,6 +59,10 @@ struct NotchChatView: View {
         .background(Color.clear)
         .onAppear {
             loadMessages()
+            // Enable window focus when chat view appears
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                enableWindowFocus()
+            }
         }
     }
     
@@ -253,6 +250,7 @@ struct NotchChatView: View {
             }
             .scrollContentBackground(.hidden)
             .background(Color.clear)
+            .clipShape(Rectangle())
             .onChange(of: messages.count) { _, _ in
                 if let lastMessage = messages.last {
                     withAnimation(.easeInOut(duration: 0.3)) {
@@ -273,13 +271,12 @@ struct NotchChatView: View {
     private var inputSection: some View {
         HStack(spacing: 8) {
             HStack(spacing: 4) {
-                TextField("", text: $inputText)
+                TextField("Type a message...", text: $inputText)
                     .textFieldStyle(.plain)
                     .font(.system(size: 11))
                     .foregroundColor(.white)
                     .focused($isTextFieldFocused)
                     .frame(minHeight: 20)
-                    .contentShape(Rectangle())
                     .onSubmit {
                         sendMessage()
                         self.disableWindowFocus()
@@ -318,6 +315,12 @@ struct NotchChatView: View {
                 RoundedRectangle(cornerRadius: 14)
                     .stroke(Color.white.opacity(0.3), lineWidth: 1)
             )
+            .onTapGesture {
+                self.enableWindowFocus()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    isTextFieldFocused = true
+                }
+            }
             
             Button(action: {
                 sendMessage()

@@ -1,10 +1,3 @@
-//
-//  MarqueeTextView.swift
-//  boringNotch
-//
-//  Created by Richard Kunkli on 08/08/2024.
-//
-
 import SwiftUI
 
 struct SizePreferenceKey: PreferenceKey {

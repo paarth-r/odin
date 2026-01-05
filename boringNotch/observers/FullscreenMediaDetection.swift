@@ -1,10 +1,3 @@
-//
-//  FullscreenMediaDetection.swift
-//  boringNotch
-//
-//  Created by Richard Kunkli on 06/09/2024.
-//
-
 import Defaults
 import MacroVisionKit
 import SwiftUI

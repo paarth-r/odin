@@ -1,10 +1,3 @@
-//
-//  generic.swift
-//  boringNotch
-//
-//  Created by Harsh Vardhan  Goswami  on 04/08/24.
-//
-
 import Foundation
 import Defaults
 

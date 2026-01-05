@@ -1,10 +1,3 @@
-//
-//  BoringExtrasMenu.swift
-//  boringNotch
-//
-//  Created by Harsh Vardhan  Goswami  on 04/08/24.
-//
-
 import SwiftUI
 
 struct BoringLargeButtons: View {
@@ -50,15 +43,6 @@ struct BoringExtrasMenu : View {
         )
     }
     
-    var donate: some View {
-        BoringLargeButtons(
-            action: {
-                NSWorkspace.shared.open(sponsorPage)
-            },
-            icon: Image(systemName: "heart.fill"),
-            title: "Love Us"
-        )
-    }
     
     var settings: some View {
         Button(action: {

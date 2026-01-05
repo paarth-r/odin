@@ -1,10 +1,3 @@
-//
-//  sizeMatters.swift
-//  boringNotch
-//
-//  Created by Harsh Vardhan  Goswami  on 05/08/24.
-//
-
 import Defaults
 import Foundation
 import SwiftUI
@@ -13,7 +6,9 @@ let downloadSneakSize: CGSize = .init(width: 65, height: 1)
 let batterySneakSize: CGSize = .init(width: 160, height: 1)
 
 let openNotchSize: CGSize = .init(width: 640, height: 190)
+let chatNotchSize: CGSize = .init(width: 700, height: 800)
 let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: CGFloat, bottom: CGFloat)) = (opened: (top: 19, bottom: 24), closed: (top: 6, bottom: 14))
+let chatCornerRadius: CGFloat = 20
 
 enum MusicPlayerImageSizes {
     static let cornerRadiusInset: (opened: CGFloat, closed: CGFloat) = (opened: 13.0, closed: 4.0)

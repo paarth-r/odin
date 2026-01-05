@@ -1,10 +1,3 @@
-//
-//  BoringViewCoordinator.swift
-//  boringNotch
-//
-//  Created by Alexander on 2024-11-20.
-//
-
 import Combine
 import Defaults
 import SwiftUI

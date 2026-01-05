@@ -1,11 +1,3 @@
-//
-//  NotchShape.swift
-//  boringNotch
-//
-// Created by Kai Azim on 2023-08-24.
-// Original source: https://github.com/MrKai77/DynamicNotchKit
-// Modified by Alexander on 2025-05-18.
-
 import SwiftUI
 
 struct NotchShape: Shape {

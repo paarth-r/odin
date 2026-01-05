@@ -1,10 +1,3 @@
-//
-//  ReplicateService.swift
-//  boringNotch
-//
-//  Created by Claude Code on 08/23/24.
-//
-
 import Foundation
 
 @MainActor

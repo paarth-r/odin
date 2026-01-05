@@ -1,10 +1,3 @@
-//
-//  BoringNotchWindow.swift
-//  boringNotch
-//
-//  Created by Harsh Vardhan  Goswami  on 06/08/24.
-//
-
 import Cocoa
 
 class BoringNotchWindow: NSPanel {

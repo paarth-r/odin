@@ -1,10 +1,3 @@
-//
-//  LottieAnimationView.swift
-//  boringNotch
-//
-//  Created by Richard Kunkli on 2024. 10. 29..
-//
-
 import SwiftUI
 import Lottie
 import LottieUI

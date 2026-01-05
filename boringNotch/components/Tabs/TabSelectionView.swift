@@ -1,10 +1,3 @@
-//
-//  TabSelectionView.swift
-//  boringNotch
-//
-//  Created by Hugo Persson on 2024-08-25.
-//
-
 import SwiftUI
 
 struct TabModel: Identifiable {

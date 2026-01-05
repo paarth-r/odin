@@ -1,10 +1,3 @@
-//
-//  BoringViewModel.swift
-//  boringNotch
-//
-//  Created by Harsh Vardhan  Goswami  on 04/08/24.
-//
-
 import Combine
 import Defaults
 import SwiftUI
@@ -62,6 +55,21 @@ class BoringViewModel: NSObject, ObservableObject {
                 value1 || value2
             }
             .assign(to: \.anyDropZoneTargeting, on: self)
+            .store(in: &cancellables)
+        
+        // Update notch size when currentView changes while open
+        coordinator.$currentView
+            .receive(on: RunLoop.main)
+            .sink { [weak self] newView in
+                guard let self = self, self.notchState == .open else { return }
+                withAnimation(.bouncy) {
+                    if newView == .chat {
+                        self.notchSize = chatNotchSize
+                    } else {
+                        self.notchSize = openNotchSize
+                    }
+                }
+            }
             .store(in: &cancellables)
         
         setupDetectorObserver()
@@ -169,7 +177,12 @@ class BoringViewModel: NSObject, ObservableObject {
 
     func open() {
         withAnimation(.bouncy) {
-            self.notchSize = openNotchSize
+            // Use larger size for chat view
+            if coordinator.currentView == .chat {
+                self.notchSize = chatNotchSize
+            } else {
+                self.notchSize = openNotchSize
+            }
             self.notchState = .open
         }
         

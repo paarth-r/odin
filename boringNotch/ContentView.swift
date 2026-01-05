@@ -1,11 +1,3 @@
-//
-//  ContentView.swift
-//  boringNotchApp
-//
-//  Created by Harsh Vardhan Goswami  on 02/08/24
-//  Modified by Richard Kunkli on 24/08/2024.
-//
-
 import AVFoundation
 import Combine
 import Defaults
@@ -48,24 +40,28 @@ struct ContentView: View {
                 .padding(
                     .horizontal,
                     vm.notchState == .open
-                        ? Defaults[.cornerRadiusScaling]
-                            ? (cornerRadiusInsets.opened.top) : (cornerRadiusInsets.opened.bottom)
+                        ? (coordinator.currentView == .chat ? chatCornerRadius : (Defaults[.cornerRadiusScaling] ? (cornerRadiusInsets.opened.top) : (cornerRadiusInsets.opened.bottom)))
                         : cornerRadiusInsets.closed.bottom
                 )
                 .padding([.horizontal, .bottom], vm.notchState == .open ? 12 : 0)
                 .background(.black)
                 .mask {
-                    ((vm.notchState == .open) && Defaults[.cornerRadiusScaling])
-                        ? NotchShape(
+                    if vm.notchState == .open && coordinator.currentView == .chat {
+                        RoundedRectangle(cornerRadius: chatCornerRadius)
+                            .drawingGroup()
+                    } else if (vm.notchState == .open) && Defaults[.cornerRadiusScaling] {
+                        NotchShape(
                             topCornerRadius: cornerRadiusInsets.opened.top,
                             bottomCornerRadius: cornerRadiusInsets.opened.bottom
                         )
                         .drawingGroup()
-                        : NotchShape(
+                    } else {
+                        NotchShape(
                             topCornerRadius: cornerRadiusInsets.closed.top,
                             bottomCornerRadius: cornerRadiusInsets.closed.bottom
                         )
                         .drawingGroup()
+                    }
                 }
                 .padding(
                     .bottom,
@@ -181,7 +177,11 @@ struct ContentView: View {
                 }
         }
         .padding(.bottom, 8)
-        .frame(maxWidth: openNotchSize.width, maxHeight: openNotchSize.height, alignment: .top)
+        .frame(
+            maxWidth: coordinator.currentView == .chat ? chatNotchSize.width : openNotchSize.width,
+            maxHeight: coordinator.currentView == .chat ? chatNotchSize.height : openNotchSize.height,
+            alignment: .top
+        )
         .shadow(
             color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow])
                 ? .black.opacity(0.2) : .clear, radius: Defaults[.cornerRadiusScaling] ? 6 : 4
@@ -290,8 +290,8 @@ struct ContentView: View {
             }
             .zIndex(1)
             .allowsHitTesting(vm.notchState == .open)
-            .blur(radius: abs(gestureProgress) > 0.3 ? min(abs(gestureProgress), 8) : 0)
-            .opacity(abs(gestureProgress) > 0.3 ? min(abs(gestureProgress * 2), 0.8) : 1)
+            .blur(radius: (coordinator.currentView == .chat ? 0 : (abs(gestureProgress) > 0.3 ? min(abs(gestureProgress), 8) : 0)))
+            .opacity(coordinator.currentView == .chat ? 1 : (abs(gestureProgress) > 0.3 ? min(abs(gestureProgress * 2), 0.8) : 1))
         }
     }
 

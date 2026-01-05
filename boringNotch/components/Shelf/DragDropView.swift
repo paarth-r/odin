@@ -1,10 +1,3 @@
-//
-//  DragDropView.swift
-//  boringNotch
-//
-//  Created by Richard Kunkli on 2024. 10. 19..
-//
-
 import SwiftUI
 import AppKit
 

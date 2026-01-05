@@ -1,10 +1,3 @@
-//
-//  BoringExtensionManager.swift
-//  boringNotch
-//
-//  Created by Harsh Vardhan  Goswami  on 07/09/24.
-//
-
 import Foundation
 import SwiftUI
 
