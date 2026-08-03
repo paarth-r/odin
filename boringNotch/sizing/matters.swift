@@ -6,7 +6,17 @@ let downloadSneakSize: CGSize = .init(width: 65, height: 1)
 let batterySneakSize: CGSize = .init(width: 160, height: 1)
 
 let openNotchSize: CGSize = .init(width: 640, height: 190)
-let chatNotchSize: CGSize = .init(width: 700, height: 800)
+
+/// Chat gets a much taller panel than the other tabs. Computed rather than a
+/// constant so it always fits the current screen — the old fixed 800pt height
+/// overflowed the usable area on shorter displays.
+var chatNotchSize: CGSize {
+    let visible = NSScreen.main?.visibleFrame.size ?? .init(width: 1440, height: 900)
+    return .init(
+        width: min(760, visible.width - 80),
+        height: min(680, visible.height - 40)
+    )
+}
 let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: CGFloat, bottom: CGFloat)) = (opened: (top: 19, bottom: 24), closed: (top: 6, bottom: 14))
 let chatCornerRadius: CGFloat = 20
 

@@ -22,14 +22,14 @@ struct DynamicNotchApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("boring.notch", systemImage: "sparkle", isInserted: $showMenuBarIcon) {
+        MenuBarExtra("odinv2", systemImage: "sparkle", isInserted: $showMenuBarIcon) {
             Button("Settings") {
                 SettingsWindowController.shared.showWindow()
             }
             .keyboardShortcut(KeyEquivalent(","), modifiers: .command)
             CheckForUpdatesView(updater: updaterController.updater)
             Divider()
-            Button("Restart Boring Notch") {
+            Button("Restart Odin") {
                 guard let bundleIdentifier = Bundle.main.bundleIdentifier else { return }
 
                 let workspace = NSWorkspace.shared
@@ -65,6 +65,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var closeNotchWorkItem: DispatchWorkItem?
     private var previousScreens: [NSScreen]?
     private var onboardingWindowController: NSWindowController?
+    /// Keeps each notch panel's frame in sync with its view model's notchSize.
+    private var notchSizeObservers: [ObjectIdentifier: AnyCancellable] = [:]
+    private var notchShrinkWorkItems: [ObjectIdentifier: DispatchWorkItem] = [:]
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         return false
@@ -120,9 +123,59 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 .environmentObject(viewModel)
         )
 
+        // The panel was previously created at openNotchSize and never resized,
+        // so any view wanting more room (chat) was silently clipped to 640x190.
+        // Track notchSize instead and keep the panel pinned to the top centre.
+        notchSizeObservers[ObjectIdentifier(window)] = viewModel.$notchSize
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self, weak window] size in
+                guard let self, let window else { return }
+                // Never shrink below the original panel size: the closed-state
+                // notchSize is tiny, and the hover-to-open target is drawn with
+                // padding that would fall outside a panel that small.
+                let target = CGSize(
+                    width: max(size.width, openNotchSize.width),
+                    height: max(size.height, openNotchSize.height)
+                )
+                let key = ObjectIdentifier(window)
+                self.notchShrinkWorkItems[key]?.cancel()
+                guard window.frame.size != target else { return }
+
+                // Grow immediately, shrink only after SwiftUI's spring settles.
+                // The panel must never be smaller than the content mid-animation
+                // or the spring's overshoot gets clipped against the window edge,
+                // which is what made the resize look jittery.
+                let apply = { self.resizeNotchWindow(window, to: target, on: screen) }
+                if target.width > window.frame.width || target.height > window.frame.height {
+                    apply()
+                } else {
+                    let item = DispatchWorkItem(block: apply)
+                    self.notchShrinkWorkItems[key] = item
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: item)
+                }
+            }
+
         window.orderFrontRegardless()
         NotchSpaceManager.shared.notchSpace.windows.insert(window)
         return window
+    }
+
+    /// Resizes a notch panel, keeping it pinned to the top centre of its screen.
+    private func resizeNotchWindow(_ window: NSWindow, to size: CGSize, on screen: NSScreen) {
+        let screenFrame = screen.frame
+        // Round to whole points. A fractional origin puts the layer on a
+        // half-pixel boundary, which makes the whole panel render soft.
+        window.setFrame(
+            NSRect(
+                x: (screenFrame.origin.x + (screenFrame.width - size.width) / 2).rounded(),
+                y: (screenFrame.origin.y + screenFrame.height - size.height).rounded(),
+                width: size.width.rounded(),
+                height: size.height.rounded()
+            ),
+            display: true,
+            animate: false
+        )
     }
 
     private func positionWindow(_ window: NSWindow, on screen: NSScreen, changeAlpha: Bool = false)

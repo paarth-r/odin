@@ -40,27 +40,33 @@ struct ContentView: View {
                 .padding(
                     .horizontal,
                     vm.notchState == .open
-                        ? (coordinator.currentView == .chat ? chatCornerRadius : (Defaults[.cornerRadiusScaling] ? (cornerRadiusInsets.opened.top) : (cornerRadiusInsets.opened.bottom)))
+                        ? (Defaults[.cornerRadiusScaling] ? (cornerRadiusInsets.opened.top) : (cornerRadiusInsets.opened.bottom))
                         : cornerRadiusInsets.closed.bottom
                 )
                 .padding([.horizontal, .bottom], vm.notchState == .open ? 12 : 0)
                 .background(.black)
                 .mask {
                     if vm.notchState == .open && coordinator.currentView == .chat {
-                        RoundedRectangle(cornerRadius: chatCornerRadius)
-                            .drawingGroup()
+                        // Same shape family as the other tabs: concave top
+                        // corners that flare outward into the menu bar. A plain
+                        // RoundedRectangle curved inward and broke the join.
+                        // Always uses the opened radii so chat doesn't fall back
+                        // to the squared-off closed corners when corner radius
+                        // scaling is off.
+                        NotchShape(
+                            topCornerRadius: cornerRadiusInsets.opened.top,
+                            bottomCornerRadius: chatCornerRadius
+                        )
                     } else if (vm.notchState == .open) && Defaults[.cornerRadiusScaling] {
                         NotchShape(
                             topCornerRadius: cornerRadiusInsets.opened.top,
                             bottomCornerRadius: cornerRadiusInsets.opened.bottom
                         )
-                        .drawingGroup()
                     } else {
                         NotchShape(
                             topCornerRadius: cornerRadiusInsets.closed.top,
                             bottomCornerRadius: cornerRadiusInsets.closed.bottom
                         )
-                        .drawingGroup()
                     }
                 }
                 .padding(
@@ -239,7 +245,7 @@ struct ContentView: View {
                       } else if vm.notchState == .open {
                           BoringHeader()
                               .frame(height: max(24, vm.effectiveClosedNotchHeight))
-                              .blur(radius: abs(gestureProgress) > 0.3 ? min(abs(gestureProgress), 8) : 0)
+                              .blur(radius: coordinator.currentView == .chat ? 0 : (abs(gestureProgress) > 0.3 ? min(abs(gestureProgress), 8) : 0))
                               .animation(.spring(response: 1, dampingFraction: 1, blendDuration: 0.8), value: vm.notchState)
                        } else {
                            Rectangle().fill(.clear).frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight)
@@ -536,12 +542,19 @@ struct ContentView: View {
     }
 
     private func handleUpGesture(translation: CGFloat, phase: NSEvent.Phase) {
+        // Chat is a scrolling surface: a scroll up over the transcript is
+        // indistinguishable from a close-swipe, so it drove gestureProgress
+        // (and its blur) and could close the notch mid-read.
+        guard coordinator.currentView != .chat else { return }
+
         if vm.notchState == .open && !vm.isHoveringCalendar {
             withAnimation(.smooth) {
                 gestureProgress = (translation / Defaults[.gestureSensitivity]) * -20
             }
 
-            if phase == .ended {
+            // Momentum scrolls don't always deliver .ended, which left
+            // gestureProgress — and therefore the blur — stuck on.
+            if phase == .ended || phase == .cancelled || phase.isEmpty {
                 withAnimation(.smooth) {
                     gestureProgress = .zero
                 }
