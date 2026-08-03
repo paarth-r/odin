@@ -53,3 +53,16 @@ build/
 *.xcarchive
 *.dSYM
 
+
+# Secrets / API keys
+# Chat provider keys live in UserDefaults (~/Library/Preferences/<bundle-id>.plist),
+# never in the repo. These are belt-and-braces so a key can't be committed by accident.
+*.env
+.env.*
+secrets.plist
+Secrets.swift
+APIKeys.swift
+**/Secrets/
+*.pem
+*.p12
+*.mobileprovision

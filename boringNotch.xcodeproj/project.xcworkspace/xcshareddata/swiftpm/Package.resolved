@@ -103,7 +103,7 @@
     {
       "identity" : "theboringworkernotifier",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/TheBoredTeam/TheBoringWorkerNotifier.git",
+      "location" : "https://github.com/Alexander5015/TheBoringWorkerNotifier.git",
       "state" : {
         "branch" : "main",
         "revision" : "bc2b292c88035dcfc41fc7e3d8021689e624d137"

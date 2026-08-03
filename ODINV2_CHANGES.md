@@ -6,9 +6,9 @@
 
 #### 1. **API Key Management** ✓
 - ✅ API key is **NOT hardcoded**
-- ✅ Users must input their own Replicate API key through the UI
-- ✅ API key stored securely in UserDefaults
-- ✅ Setup screen shows on first launch if no key is set
+- ✅ Users pick a provider and enter their own key through the UI
+- ✅ Keys stored in UserDefaults, one per provider
+- ✅ Setup screen shows on first launch until a provider is configured
 
 #### 2. **Product Name & Bundle Identifier** ✓
 - ✅ Product name changed to: `odinv2`
@@ -78,12 +78,12 @@ Now shows only:
 
 ### API Key Security
 
-The Replicate API key is:
+API keys are:
 - ✅ **Never hardcoded** in source
 - ✅ **User-provided** through UI
-- ✅ **Stored locally** in UserDefaults
-- ✅ **Required for chat** - shows setup screen if missing
-- ✅ **Editable** via settings popover in chat
+- ✅ **Stored locally** in UserDefaults, keyed per provider
+- ✅ **Required for chat** - shows setup screen until a provider is configured
+- ✅ **Editable** via the gear icon in the chat header
 
 ### Build Instructions
 
@@ -95,8 +95,8 @@ The Replicate API key is:
 ### Next Steps for User
 
 1. Build and run the project
-2. On first launch of chat, enter Replicate API key
-3. Get API key from: https://replicate.com/account/api-tokens
+2. On first launch of chat, pick a provider from the dropdown and enter its API key
+3. See CHAT_FEATURE_README.md for the supported providers and formats
 4. Enjoy your personalized odinv2!
 
 ---

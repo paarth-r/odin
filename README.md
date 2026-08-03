@@ -20,7 +20,8 @@ odinv2 extends the functionality of your MacBook's notch, providing an elegant a
 - **Quick Access** - Hover to see your schedule without leaving your workflow
 
 ### 💬 AI Chat
-- **Claude 4 Sonnet Integration** - Powered by Anthropic's Claude via Replicate API
+- **Bring Your Own Provider** - Claude, OpenAI, Replicate, OpenRouter, Ollama, or any endpoint that speaks a supported API format
+- **Provider Dropdown** - Switch providers from the chat header; keys and model names are remembered per provider
 - **Conversation Memory** - Maintains context across your chat sessions
 - **Persistent History** - Chat history saved locally and restored on app restart
 - **Copy & Paste** - Easy message copying and clipboard integration
@@ -81,13 +82,30 @@ odinv2 extends the functionality of your MacBook's notch, providing an elegant a
 
 To enable the AI chat feature:
 
-1. Obtain a Replicate API key from [Replicate](https://replicate.com/account/api-tokens)
-2. Launch odinv2
-3. Navigate to the **Chat** tab in the notch
-4. Enter your API key when prompted
-5. Start conversing with Claude!
+1. Launch odinv2 and open the **Chat** tab in the notch
+2. Pick a provider from the dropdown (Claude is the default)
+3. Paste an API key — the "Get an API key" link goes straight to the right page
+4. Start chatting
 
-The chat feature uses Claude 4 Sonnet via Replicate's API, providing intelligent, context-aware responses while maintaining your conversation history locally.
+Odin talks to any endpoint that speaks one of three API formats, so you are not
+locked to a single vendor:
+
+| Provider | Format | Key needed |
+| --- | --- | --- |
+| Claude (Anthropic) | Anthropic Messages | Yes |
+| OpenAI | OpenAI Chat Completions | Yes |
+| Replicate | Replicate Predictions | Yes |
+| OpenRouter | OpenAI Chat Completions | Yes |
+| Ollama (local) | OpenAI Chat Completions | No |
+| Enter your own URL… | Your choice of the three | Optional |
+
+Choosing **Enter your own URL…** lets you point Odin at a self-hosted or
+unlisted service — LM Studio, vLLM, Together, Groq, an internal gateway,
+anything. Give it the base URL, pick the format that endpoint implements, and
+set the model name.
+
+See [CHAT_FEATURE_README.md](CHAT_FEATURE_README.md) for the full provider
+reference, request shapes, and troubleshooting.
 
 ## Usage
 
@@ -121,8 +139,8 @@ odinv2 is built with modern Swift and SwiftUI, following clean architecture prin
 
 - **Local Storage** - All data stored locally on your device
 - **No Telemetry** - Zero data collection or tracking
-- **API Key Security** - API keys stored securely in UserDefaults
-- **Conversation Privacy** - Chat history never leaves your Mac
+- **API Key Security** - API keys stored locally in UserDefaults, never transmitted anywhere except the provider you selected
+- **Conversation Privacy** - Chat history is stored on your Mac; messages go only to the provider you configured
 
 ## Contributing
 
@@ -141,7 +159,7 @@ This project is based on the original boring.notch by TheBoredTeam. Please refer
 ## Acknowledgments
 
 - Built upon the excellent foundation of [boring.notch](https://github.com/TheBoredTeam/boring.notch)
-- AI capabilities powered by [Anthropic Claude](https://www.anthropic.com) via [Replicate](https://replicate.com)
+- AI capabilities powered by whichever provider you configure — [Anthropic](https://www.anthropic.com), [OpenAI](https://openai.com), [Replicate](https://replicate.com), [OpenRouter](https://openrouter.ai), [Ollama](https://ollama.com), or your own endpoint
 - Music integration inspired by modern macOS design patterns
 
 ## Support
