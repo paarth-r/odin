@@ -13,7 +13,7 @@ struct HUDsTip: Tip {
     
     
     var image: Image? {
-        AppIcon(for: "theboringteam.boringNotch")
+        AppIcon(for: Bundle.main.bundleIdentifier ?? "com.paarth.odinv2")
     }
     
     var actions: [Action] {
@@ -35,7 +35,7 @@ struct CBTip: Tip {
     
     
     var image: Image? {
-        AppIcon(for: "theboringteam.boringNotch")
+        AppIcon(for: Bundle.main.bundleIdentifier ?? "com.paarth.odinv2")
     }
     
     var actions: [Action] {

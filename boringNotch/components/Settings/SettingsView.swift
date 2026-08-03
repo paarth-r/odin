@@ -56,9 +56,6 @@ struct SettingsView: View {
                 NavigationLink(value: "Shortcuts") {
                     Label("Shortcuts", systemImage: "keyboard")
                 }
-                NavigationLink(value: "Extensions") {
-                    Label("Extensions", systemImage: "puzzlepiece.extension")
-                }
                 NavigationLink(value: "About") {
                     Label("About", systemImage: "info.circle")
                 }
@@ -87,8 +84,6 @@ struct SettingsView: View {
                     Shelf()
                 case "Shortcuts":
                     Shortcuts()
-                case "Extensions":
-                    Extensions()
                 case "About":
                     if let controller = updaterController {
                         About(updaterController: controller)
@@ -107,12 +102,11 @@ struct SettingsView: View {
         }
         .navigationSplitViewStyle(.balanced)
         .toolbar(removing: .sidebarToggle)
-        .toolbar {
-            Button("") {}  // Empty label, does nothing
-                .controlSize(.extraLarge)
-                .opacity(0)  // Invisible, but reserves space for a consistent look between tabs
-                .disabled(true)
-        }
+        // No spacer toolbar item here on purpose. There used to be a
+        // zero-opacity Button reserving width for a consistent look across
+        // tabs; macOS 26 draws glass chrome for any toolbar content regardless
+        // of its opacity, so it rendered as an empty dead pill next to
+        // "Quit app". Slight width variation between tabs beats a fake button.
         .environmentObject(extensionManager)
         .formStyle(.grouped)
         .frame(width: 700)
@@ -460,10 +454,10 @@ struct HUD: View {
 }
 
 struct Media: View {
+    @Default(.hideNotchOption) var hideNotchOption
     @Default(.waitInterval) var waitInterval
     @Default(.mediaController) var mediaController
     @ObservedObject var coordinator = BoringViewCoordinator.shared
-    @Default(.hideNotchOption) var hideNotchOption
     @Default(.enableSneakPeek) private var enableSneakPeek
     @Default(.sneakPeekStyles) var sneakPeekStyles
 
@@ -543,7 +537,7 @@ struct Media: View {
                 selection: $hideNotchOption,
                 label:
                     HStack {
-                        Text("Hide BoringNotch Options")
+                        Text("Hide Odin Options")
                         customBadge(text: "Beta")
                     }
             ) {
@@ -555,6 +549,7 @@ struct Media: View {
             .onChange(of: hideNotchOption) {
                 Defaults[.enableFullscreenMediaDetection] = hideNotchOption != .never
             }
+
         }
         .navigationTitle("Media")
     }
@@ -719,156 +714,13 @@ struct Shelf: View {
     }
 }
 
-struct Extensions: View {
-    @EnvironmentObject var extensionManager: BoringExtensionManager
-    @State private var effectTrigger: Bool = false
-    var body: some View {
-        Form {
-            //warningBadge("We don't support extensions yet") // Uhhhh You do? <><><> Oori.S
-            Section {
-                List {
-                    ForEach(extensionManager.installedExtensions.indices, id: \.self) { index in
-                        let item = extensionManager.installedExtensions[index]
-                        HStack {
-                            AppIcon(for: item.bundleIdentifier)
-                                .resizable()
-                                .frame(width: 24, height: 24)
-                            Text(item.name)
-                            ListItemPopover {
-                                Text("Description")
-                            }
-                            Spacer(minLength: 0)
-                            HStack(spacing: 6) {
-                                Circle()
-                                    .frame(width: 6, height: 6)
-                                    .foregroundColor(
-                                        isExtensionRunning(item.bundleIdentifier)
-                                            ? .green : item.status == .disabled ? .gray : .red
-                                    )
-                                    .conditionalModifier(isExtensionRunning(item.bundleIdentifier))
-                                { view in
-                                    view
-                                        .shadow(color: .green, radius: 3)
-                                }
-                                Text(
-                                    isExtensionRunning(item.bundleIdentifier)
-                                        ? "Running"
-                                        : item.status == .disabled ? "Disabled" : "Stopped"
-                                )
-                                .contentTransition(.numericText())
-                                .foregroundStyle(.secondary)
-                                .font(.footnote)
-                            }
-                            .frame(width: 60, alignment: .leading)
-
-                            Menu(
-                                content: {
-                                    Button("Restart") {
-                                        let ws = NSWorkspace.shared
-
-                                        if let ext = ws.runningApplications.first(where: {
-                                            $0.bundleIdentifier == item.bundleIdentifier
-                                        }) {
-                                            ext.terminate()
-                                        }
-
-                                        if let appURL = ws.urlForApplication(
-                                            withBundleIdentifier: item.bundleIdentifier)
-                                        {
-                                            ws.openApplication(
-                                                at: appURL, configuration: .init(),
-                                                completionHandler: nil)
-                                        }
-                                    }
-                                    .keyboardShortcut("R", modifiers: .command)
-                                    Button("Disable") {
-                                        if let ext = NSWorkspace.shared.runningApplications.first(
-                                            where: { $0.bundleIdentifier == item.bundleIdentifier })
-                                        {
-                                            ext.terminate()
-                                        }
-                                        extensionManager.installedExtensions[index].status =
-                                            .disabled
-                                    }
-                                    .keyboardShortcut("D", modifiers: .command)
-                                    Divider()
-                                    Button("Uninstall", role: .destructive) {
-                                        //
-                                    }
-                                },
-                                label: {
-                                    Image(systemName: "ellipsis.circle")
-                                        .foregroundStyle(.secondary)
-                                }
-                            )
-                            .controlSize(.regular)
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        .padding(.vertical, 5)
-                    }
-                }
-                .frame(minHeight: 120)
-                .actionBar {
-                    Button {
-                    } label: {
-                        HStack(spacing: 3) {
-                            Image(systemName: "plus")
-                            Text("Add manually")
-                        }
-                        .foregroundStyle(.secondary)
-                    }
-                    .disabled(true)
-                    Spacer()
-                    Button {
-                        withAnimation(.linear(duration: 1)) {
-                            effectTrigger.toggle()
-                        } completion: {
-                            effectTrigger.toggle()
-                        }
-                        extensionManager.checkIfExtensionsAreInstalled()
-                    } label: {
-                        HStack(spacing: 3) {
-                            Image(systemName: "arrow.triangle.2.circlepath")
-                                .rotationEffect(effectTrigger ? .degrees(360) : .zero)
-                        }
-                        .foregroundStyle(.secondary)
-                    }
-                }
-                .controlSize(.small)
-                .buttonStyle(PlainButtonStyle())
-                .overlay {
-                    if extensionManager.installedExtensions.isEmpty {
-                        Text("No extension installed")
-                            .foregroundStyle(Color(.secondaryLabelColor))
-                            .padding(.bottom, 22)
-                    }
-                }
-            } header: {
-                HStack(spacing: 0) {
-                    Text("Installed extensions")
-                    if !extensionManager.installedExtensions.isEmpty {
-                        Text(" – \(extensionManager.installedExtensions.count)")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-        }
-        .navigationTitle("Extensions")
-        // TipsView()
-        // .padding(.horizontal, 19)
-    }
-}
 
 struct Appearance: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @Default(.mirrorShape) var mirrorShape
     @Default(.sliderColor) var sliderColor
-    @Default(.useMusicVisualizer) var useMusicVisualizer
-    @Default(.customVisualizers) var customVisualizers
-    @Default(.selectedVisualizer) var selectedVisualizer
     let icons: [String] = ["logo2"]
     @State private var selectedIcon: String = "logo2"
-    @State private var selectedListVisualizer: CustomVisualizer? = nil
 
     @State private var isPresented: Bool = false
     @State private var name: String = ""
@@ -900,183 +752,9 @@ struct Appearance: View {
                 Text("Media")
             }
 
-            Section {
-                Toggle(
-                    "Use music visualizer spectrogram",
-                    isOn: $useMusicVisualizer.animation()
-                )
-                .disabled(true)
-                if !useMusicVisualizer {
-                    if customVisualizers.count > 0 {
-                        Picker(
-                            "Selected animation",
-                            selection: $selectedVisualizer
-                        ) {
-                            ForEach(
-                                customVisualizers,
-                                id: \.self
-                            ) { visualizer in
-                                Text(visualizer.name)
-                                    .tag(visualizer)
-                            }
-                        }
-                    } else {
-                        HStack {
-                            Text("Selected animation")
-                            Spacer()
-                            Text("No custom animation available")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            } header: {
-                HStack {
-                    Text("Custom music live activity animation")
-                    customBadge(text: "Coming soon")
-                }
-            }
 
             Section {
-                List {
-                    ForEach(customVisualizers, id: \.self) { visualizer in
-                        HStack {
-                            LottieView(
-                                state: LUStateData(
-                                    type: .loadedFrom(visualizer.url), speed: visualizer.speed,
-                                    loopMode: .loop)
-                            )
-                            .frame(width: 30, height: 30, alignment: .center)
-                            Text(visualizer.name)
-                            Spacer(minLength: 0)
-                            if selectedVisualizer == visualizer {
-                                Text("selected")
-                                    .font(.caption)
-                                    .fontWeight(.medium)
-                                    .foregroundStyle(.secondary)
-                                    .padding(.trailing, 8)
-                            }
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        .padding(.vertical, 2)
-                        .background(
-                            selectedListVisualizer != nil
-                                ? selectedListVisualizer == visualizer
-                                    ? Color.accentColor : Color.clear : Color.clear,
-                            in: RoundedRectangle(cornerRadius: 5)
-                        )
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            if selectedListVisualizer == visualizer {
-                                selectedListVisualizer = nil
-                                return
-                            }
-                            selectedListVisualizer = visualizer
-                        }
-                    }
-                }
-                .safeAreaPadding(
-                    EdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0)
-                )
-                .frame(minHeight: 120)
-                .actionBar {
-                    HStack(spacing: 5) {
-                        Button {
-                            name = ""
-                            url = ""
-                            speed = 1.0
-                            isPresented.toggle()
-                        } label: {
-                            Image(systemName: "plus")
-                                .foregroundStyle(.secondary)
-                                .contentShape(Rectangle())
-                        }
-                        Divider()
-                        Button {
-                            if selectedListVisualizer != nil {
-                                let visualizer = selectedListVisualizer!
-                                selectedListVisualizer = nil
-                                customVisualizers.remove(
-                                    at: customVisualizers.firstIndex(of: visualizer)!)
-                                if visualizer == selectedVisualizer && customVisualizers.count > 0 {
-                                    selectedVisualizer = customVisualizers[0]
-                                }
-                            }
-                        } label: {
-                            Image(systemName: "minus")
-                                .foregroundStyle(.secondary)
-                                .contentShape(Rectangle())
-                        }
-                    }
-                }
-                .controlSize(.small)
-                .buttonStyle(PlainButtonStyle())
-                .overlay {
-                    if customVisualizers.isEmpty {
-                        Text("No custom visualizer")
-                            .foregroundStyle(Color(.secondaryLabelColor))
-                            .padding(.bottom, 22)
-                    }
-                }
-                .sheet(isPresented: $isPresented) {
-                    VStack(alignment: .leading) {
-                        Text("Add new visualizer")
-                            .font(.largeTitle.bold())
-                            .padding(.vertical)
-                        TextField("Name", text: $name)
-                        TextField("Lottie JSON URL", text: $url)
-                        HStack {
-                            Text("Speed")
-                            Spacer(minLength: 80)
-                            Text("\(speed, specifier: "%.1f")s")
-                                .multilineTextAlignment(.trailing)
-                                .foregroundStyle(.secondary)
-                            Slider(value: $speed, in: 0...2, step: 0.1)
-                        }
-                        .padding(.vertical)
-                        HStack {
-                            Button {
-                                isPresented.toggle()
-                            } label: {
-                                Text("Cancel")
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                            }
-
-                            Button {
-                                let visualizer: CustomVisualizer = .init(
-                                    UUID: UUID(),
-                                    name: name,
-                                    url: URL(string: url)!,
-                                    speed: speed
-                                )
-
-                                if !customVisualizers.contains(visualizer) {
-                                    customVisualizers.append(visualizer)
-                                }
-
-                                isPresented.toggle()
-                            } label: {
-                                Text("Add")
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                            }
-                            .buttonStyle(BorderedProminentButtonStyle())
-                        }
-                    }
-                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                    .controlSize(.extraLarge)
-                    .padding()
-                }
-            } header: {
-                HStack(spacing: 0) {
-                    Text("Custom vizualizers (Lottie)")
-                    if !Defaults[.customVisualizers].isEmpty {
-                        Text(" – \(Defaults[.customVisualizers].count)")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-
-            Section {
-                Defaults.Toggle("Enable boring mirror", key: .showMirror)
+                Defaults.Toggle("Enable mirror", key: .showMirror)
                     .disabled(!checkVideoInput())
                 Picker("Mirror shape", selection: $mirrorShape) {
                     Text("Circle")
