@@ -26,6 +26,14 @@ odinv2 extends the functionality of your MacBook's notch, providing an elegant a
 - **Persistent History** - Chat history saved locally and restored on app restart
 - **Copy & Paste** - Easy message copying and clipboard integration
 
+### Browser
+- **Web in the Notch** - A full WebKit browser as its own tab, with back, forward, reload, an address bar that also searches, and a load progress line
+- **Tabs** - Open several pages at once; the tab strip appears once there is more than one, and links that ask for a new window open in a new tab
+- **Pop Out** - Move the browser into a resizable floating window that can stay on top of everything, then send it back to the notch; pages, scroll positions and tabs carry over both ways
+- **Still an Agent App** - The floating window takes keyboard focus without activating odinv2, so there is no Dock icon or menu bar at any point
+- **Autocomplete** - The address bar suggests pages you have visited (kept locally) and live search suggestions as you type; arrow keys pick one, Escape dismisses. Search suggestions send what you type to Google; typed addresses are not sent
+- **Saved Logins** - Cookies and site data are stored on disk and shared by every tab, so sign-ins survive closing a tab or relaunching
+
 ### 📚 File Management
 - **Shelf Feature** - Drag and drop files directly into the notch
 - **AirDrop Integration** - Seamless file sharing capabilities
@@ -121,10 +129,25 @@ reference, request shapes, and troubleshooting.
 - **Home** - Music controls, calendar, and camera preview
 - **Shelf** - File management and AirDrop
 - **Chat** - AI conversation interface
+- **Browser** - Web pages, with tabs and a pop-out floating window
 
 ### Keyboard Shortcuts
 
 Customizable keyboard shortcuts available in Settings for quick access to all features.
+
+The browser has its own fixed set:
+
+| Shortcut | Action |
+| --- | --- |
+| Cmd-L | Focus the address bar |
+| Cmd-T / Cmd-W | New tab / close tab |
+| Cmd-1 to Cmd-9 | Jump to a tab (Cmd-9 is the last) |
+| Cmd-Shift-[ / Cmd-Shift-] | Previous / next tab |
+| Cmd-[ / Cmd-] | Back / forward |
+| Cmd-R | Reload, or stop while loading |
+| Cmd-Plus / Cmd-Minus / Cmd-0 | Zoom in / out / reset |
+
+Closing the last blank tab in the floating window returns the browser to the notch.
 
 ## Architecture
 

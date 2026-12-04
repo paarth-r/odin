@@ -21,6 +21,19 @@ public enum NotchViews {
     case home
     case shelf
     case chat
+    case browser
+
+    /// Chat and Browser are scrolling surfaces with their own larger panel:
+    /// they skip the swipe-to-close gesture and the blur it drives.
+    var isScrollingSurface: Bool { self == .chat || self == .browser }
+
+    var openSize: CGSize {
+        switch self {
+        case .chat: return chatNotchSize
+        case .browser: return browserNotchSize
+        case .home, .shelf: return openNotchSize
+        }
+    }
 }
 
 enum SettingsEnum {

@@ -86,6 +86,11 @@
 		AA0000072EFFFFFFFF000004 /* ChatCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000062EFFFFFFFF000004 /* ChatCommands.swift */; };
 		AA0000032EFFFFFFFF000002 /* NotchChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000022EFFFFFFFF000002 /* NotchChatView.swift */; };
 		AA0000052EFFFFFFFF000003 /* ChatMarkdownView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000042EFFFFFFFF000003 /* ChatMarkdownView.swift */; };
+		AA0000092EFFFFFFFF000009 /* BrowserStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000082EFFFFFFFF000008 /* BrowserStore.swift */; };
+		AA00000B2EFFFFFFFF00000B /* NotchBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000A2EFFFFFFFF00000A /* NotchBrowserView.swift */; };
+		AA00000D2EFFFFFFFF00000D /* BrowserViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000C2EFFFFFFFF00000C /* BrowserViews.swift */; };
+		AA00000F2EFFFFFFFF00000F /* BrowserPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000E2EFFFFFFFF00000E /* BrowserPanel.swift */; };
+		AA0000122EFFFFFFFF000012 /* BrowserSuggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000112EFFFFFFFF000011 /* BrowserSuggestions.swift */; };
 		B10348D92C74E56000475897 /* ConditionalModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10348D82C74E56000475897 /* ConditionalModifier.swift */; };
 		B10A848A2C7BCC940088BFFC /* AirDropView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10A84892C7BCC940088BFFC /* AirDropView.swift */; };
 		B10A848C2C7BCD150088BFFC /* AirDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10A848B2C7BCD150088BFFC /* AirDrop.swift */; };
@@ -218,6 +223,11 @@
 		9AB0C6BB2C73C9CB00F7CD30 /* NotchHomeView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotchHomeView.swift; sourceTree = "<group>"; };
 		AA0000022EFFFFFFFF000002 /* NotchChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchChatView.swift; sourceTree = "<group>"; };
 		AA0000042EFFFFFFFF000003 /* ChatMarkdownView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMarkdownView.swift; sourceTree = "<group>"; };
+		AA0000082EFFFFFFFF000008 /* BrowserStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserStore.swift; sourceTree = "<group>"; };
+		AA00000A2EFFFFFFFF00000A /* NotchBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchBrowserView.swift; sourceTree = "<group>"; };
+		AA00000C2EFFFFFFFF00000C /* BrowserViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserViews.swift; sourceTree = "<group>"; };
+		AA00000E2EFFFFFFFF00000E /* BrowserPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserPanel.swift; sourceTree = "<group>"; };
+		AA0000112EFFFFFFFF000011 /* BrowserSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserSuggestions.swift; sourceTree = "<group>"; };
 		B10348D82C74E56000475897 /* ConditionalModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditionalModifier.swift; sourceTree = "<group>"; };
 		B10A84892C7BCC940088BFFC /* AirDropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirDropView.swift; sourceTree = "<group>"; };
 		B10A848B2C7BCD150088BFFC /* AirDrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirDrop.swift; sourceTree = "<group>"; };
@@ -343,6 +353,7 @@
 				B18654312C6F45AE000B926A /* Live activities */,
 				B18654302C6F4590000B926A /* Settings */,
 				B186542F2C6F455E000B926A /* Notch */,
+				AA0000102EFFFFFFFF000010 /* Browser */,
 				9A0887332C7AFF7E00C160EA /* Tabs */,
 				B186542E2C6F453B000B926A /* Music */,
 				14D570BF2C5EA5870011E668 /* AnimatedFace.swift */,
@@ -367,6 +378,7 @@
 				14C08BB52C8DE42D000F8AA0 /* CalendarManager.swift */,
 				AA0000002EFFFFFFFF000001 /* AIChatService.swift */,
 				AA0000062EFFFFFFFF000004 /* ChatCommands.swift */,
+				AA0000082EFFFFFFFF000008 /* BrowserStore.swift */,
 			);
 			path = managers;
 			sourceTree = "<group>";
@@ -565,6 +577,16 @@
 			path = Music;
 			sourceTree = "<group>";
 		};
+		AA0000102EFFFFFFFF000010 /* Browser */ = {
+			isa = PBXGroup;
+			children = (
+				AA00000C2EFFFFFFFF00000C /* BrowserViews.swift */,
+				AA00000E2EFFFFFFFF00000E /* BrowserPanel.swift */,
+				AA0000112EFFFFFFFF000011 /* BrowserSuggestions.swift */,
+			);
+			path = Browser;
+			sourceTree = "<group>";
+		};
 		B186542F2C6F455E000B926A /* Notch */ = {
 			isa = PBXGroup;
 			children = (
@@ -573,6 +595,7 @@
 				9AB0C6BB2C73C9CB00F7CD30 /* NotchHomeView.swift */,
 				AA0000022EFFFFFFFF000002 /* NotchChatView.swift */,
 				AA0000042EFFFFFFFF000003 /* ChatMarkdownView.swift */,
+				AA00000A2EFFFFFFFF00000A /* NotchBrowserView.swift */,
 				14D570C52C5F38210011E668 /* BoringHeader.swift */,
 				14D570D12C5F6C6A0011E668 /* BoringExtrasMenu.swift */,
 				1471A8582C6281BD0058408D /* BoringNotchWindow.swift */,
@@ -767,6 +790,11 @@
 				AA0000072EFFFFFFFF000004 /* ChatCommands.swift in Sources */,
 				AA0000032EFFFFFFFF000002 /* NotchChatView.swift in Sources */,
 				AA0000052EFFFFFFFF000003 /* ChatMarkdownView.swift in Sources */,
+				AA0000092EFFFFFFFF000009 /* BrowserStore.swift in Sources */,
+				AA00000B2EFFFFFFFF00000B /* NotchBrowserView.swift in Sources */,
+				AA00000D2EFFFFFFFF00000D /* BrowserViews.swift in Sources */,
+				AA00000F2EFFFFFFFF00000F /* BrowserPanel.swift in Sources */,
+				AA0000122EFFFFFFFF000012 /* BrowserSuggestions.swift in Sources */,
 				B172AAC02C95DA0B001623F1 /* InlineHUD.swift in Sources */,
 				14E9FEAA2C70BF610062E83F /* DownloadView.swift in Sources */,
 				B1B112912C6A572100093D8F /* EditPanelView.swift in Sources */,
@@ -993,9 +1021,9 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = targeted;
 				SWIFT_VERSION = 5.0;
-				SYSTEM_FRAMEWORK_SEARCH_PATHS = (
+				OTHER_LDFLAGS = (
 					"$(inherited)",
-					"$(SYSTEM_LIBRARY_DIR)/PrivateFrameworks",
+					"-F$(SDKROOT)$(SYSTEM_LIBRARY_DIR)/PrivateFrameworks",
 				);
 			};
 			name = Debug;
@@ -1047,9 +1075,9 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_STRICT_CONCURRENCY = targeted;
 				SWIFT_VERSION = 5.0;
-				SYSTEM_FRAMEWORK_SEARCH_PATHS = (
+				OTHER_LDFLAGS = (
 					"$(inherited)",
-					"$(SYSTEM_LIBRARY_DIR)/PrivateFrameworks",
+					"-F$(SDKROOT)$(SYSTEM_LIBRARY_DIR)/PrivateFrameworks",
 				);
 			};
 			name = Release;

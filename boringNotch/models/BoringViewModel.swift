@@ -63,11 +63,7 @@ class BoringViewModel: NSObject, ObservableObject {
             .sink { [weak self] newView in
                 guard let self = self, self.notchState == .open else { return }
                 withAnimation(.bouncy) {
-                    if newView == .chat {
-                        self.notchSize = chatNotchSize
-                    } else {
-                        self.notchSize = openNotchSize
-                    }
+                    self.notchSize = newView.openSize
                 }
             }
             .store(in: &cancellables)
@@ -177,12 +173,8 @@ class BoringViewModel: NSObject, ObservableObject {
 
     func open() {
         withAnimation(.bouncy) {
-            // Use larger size for chat view
-            if coordinator.currentView == .chat {
-                self.notchSize = chatNotchSize
-            } else {
-                self.notchSize = openNotchSize
-            }
+            // Chat and Browser open into a larger panel
+            self.notchSize = coordinator.currentView.openSize
             self.notchState = .open
         }
         
