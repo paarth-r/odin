@@ -23,6 +23,8 @@ func claimKeyStatus(for window: NSWindow?) {
 struct BrowserWebContainer: NSViewRepresentable {
     /// Changes when ownership moves, which is what makes SwiftUI call update.
     let isActive: Bool
+    /// Likewise for switching tabs.
+    let tabID: UUID
     let cornerRadius: CGFloat
 
     func makeNSView(context: Context) -> NSView {
@@ -34,8 +36,10 @@ struct BrowserWebContainer: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
-        let webView = BrowserStore.shared.webView
+        let webView = BrowserStore.shared.active.webView
         guard isActive, webView.superview !== nsView else { return }
+        // Only the selected tab is on screen; the rest stay alive off-screen.
+        nsView.subviews.forEach { $0.removeFromSuperview() }
         webView.removeFromSuperview()
         webView.frame = nsView.bounds
         webView.autoresizingMask = [.width, .height]
@@ -76,18 +80,31 @@ struct BrowserKeyCommands: NSViewRepresentable {
                 return NSApp.sendAction(editing, to: nil, from: self)
             }
 
-            guard !shift || key == "+" else { return super.performKeyEquivalent(with: event) }
+            if shift {
+                switch key {
+                case "[", "{": store.selectAdjacent(-1)
+                case "]", "}": store.selectAdjacent(1)
+                case "=", "+": store.zoom(by: 0.1)
+                default: return super.performKeyEquivalent(with: event)
+                }
+                return true
+            }
+
+            if let digit = Int(key), (1...9).contains(digit) {
+                store.select(position: digit)
+                return true
+            }
+
             switch key {
+            case "t": store.newTab()
             case "l": store.focusAddressBar()
             case "r": store.reloadOrStop()
             case "[": store.goBack()
             case "]": store.goForward()
-            case "=", "+": store.zoom(by: 0.1)
+            case "=": store.zoom(by: 0.1)
             case "-": store.zoom(by: -0.1)
             case "0": store.resetZoom()
-            case "w":
-                guard store.isPoppedOut else { return super.performKeyEquivalent(with: event) }
-                store.dock()
+            case "w": store.close(store.activeID)
             default: return super.performKeyEquivalent(with: event)
             }
             return true
@@ -266,21 +283,24 @@ struct BrowserToolbar: View {
     @State private var isPinned = BrowserPanelController.shared.isPinned
 
     private var isPanel: Bool { host == .panel }
+    private var tab: BrowserTab { store.active }
 
     var body: some View {
         HStack(spacing: 2) {
             BrowserIconButton(systemName: "chevron.left", help: "Back") { store.goBack() }
-                .disabled(!store.canGoBack)
+                .disabled(!tab.canGoBack)
             BrowserIconButton(systemName: "chevron.right", help: "Forward") { store.goForward() }
-                .disabled(!store.canGoForward)
+                .disabled(!tab.canGoForward)
             BrowserIconButton(
-                systemName: store.isLoading ? "xmark" : "arrow.clockwise",
-                help: store.isLoading ? "Stop" : "Reload"
+                systemName: tab.isLoading ? "xmark" : "arrow.clockwise",
+                help: tab.isLoading ? "Stop" : "Reload"
             ) { store.reloadOrStop() }
-                .disabled(!store.hasPage)
+                .disabled(!tab.hasPage)
 
             addressBar
                 .padding(.horizontal, 6)
+
+            BrowserIconButton(systemName: "plus", help: "New tab") { store.newTab() }
 
             if isPanel {
                 BrowserIconButton(
@@ -313,8 +333,8 @@ struct BrowserToolbar: View {
                 .frame(width: 12)
 
             BrowserAddressField(
-                displayText: BrowserAddress.display(store.url),
-                fullText: store.url?.absoluteString ?? "",
+                displayText: BrowserAddress.display(tab.url),
+                fullText: tab.url?.absoluteString ?? "",
                 isActiveHost: store.host == host,
                 focusRequest: store.addressFocusRequest,
                 isEditing: $isEditing,
@@ -335,21 +355,97 @@ struct BrowserToolbar: View {
     }
 
     private var addressIcon: String {
-        if isEditing || store.url == nil { return "magnifyingglass" }
-        return store.url?.scheme == "https" ? "lock.fill" : "lock.open.fill"
+        if isEditing || tab.url == nil { return "magnifyingglass" }
+        return tab.url?.scheme == "https" ? "lock.fill" : "lock.open.fill"
     }
 
     private var progressBar: some View {
         GeometryReader { geometry in
             Capsule()
                 .fill(.white.opacity(0.85))
-                .frame(width: max(0, geometry.size.width * store.progress), height: 2)
-                .animation(.easeOut(duration: 0.2), value: store.progress)
+                .frame(width: max(0, geometry.size.width * tab.progress), height: 2)
+                .animation(.easeOut(duration: 0.2), value: tab.progress)
         }
         .frame(height: 2)
-        .opacity(store.isLoading ? 1 : 0)
-        .animation(.easeOut(duration: 0.3), value: store.isLoading)
+        .opacity(tab.isLoading ? 1 : 0)
+        .animation(.easeOut(duration: 0.3), value: tab.isLoading)
         .allowsHitTesting(false)
+    }
+}
+
+// MARK: - Tab strip
+
+/// Shown once there is more than one tab; a single page needs no strip.
+struct BrowserTabStrip: View {
+    @ObservedObject private var store = BrowserStore.shared
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(store.tabs) { tab in
+                BrowserTabPill(
+                    title: tab.displayTitle,
+                    isLoading: tab.isLoading,
+                    isSelected: tab.id == store.activeID,
+                    onSelect: { store.select(tab.id) },
+                    onClose: { store.close(tab.id) }
+                )
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: 26)
+        .animation(.easeOut(duration: 0.18), value: store.tabs.map(\.id))
+    }
+}
+
+struct BrowserTabPill: View {
+    let title: String
+    let isLoading: Bool
+    let isSelected: Bool
+    let onSelect: () -> Void
+    let onClose: () -> Void
+
+    @State private var isHovering = false
+
+    var body: some View {
+        HStack(spacing: 5) {
+            ZStack {
+                if isHovering || isSelected {
+                    Button(action: onClose) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 7.5, weight: .bold))
+                            .foregroundStyle(.white.opacity(0.6))
+                            .frame(width: 16, height: 16)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("Close tab")
+                } else if isLoading {
+                    ProgressView()
+                        .controlSize(.mini)
+                        .scaleEffect(0.7)
+                }
+            }
+            .frame(width: 16, height: 16)
+
+            Text(title)
+                .font(.system(size: 11, weight: isSelected ? .medium : .regular))
+                .foregroundStyle(.white.opacity(isSelected ? 0.95 : 0.55))
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.leading, 5)
+        .padding(.trailing, 10)
+        .frame(maxWidth: 220, maxHeight: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(.white.opacity(isSelected ? 0.14 : (isHovering ? 0.08 : 0.04)))
+        )
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onSelect)
+        .onHover { isHovering = $0 }
+        .animation(.easeOut(duration: 0.12), value: isHovering)
+        .animation(.easeOut(duration: 0.15), value: isSelected)
     }
 }
 
@@ -361,12 +457,13 @@ struct BrowserContent: View {
 
     var body: some View {
         ZStack {
-            if store.hasPage {
+            if store.active.hasPage {
                 BrowserWebContainer(
                     isActive: store.host == host,
+                    tabID: store.activeID,
                     cornerRadius: host == .notch ? 10 : 0
                 )
-                if let message = store.errorMessage {
+                if let message = store.active.errorMessage {
                     errorState(message)
                 }
             } else {

@@ -104,6 +104,11 @@ struct FloatingBrowserView: View {
     var body: some View {
         VStack(spacing: 0) {
             BrowserToolbar(host: .panel)
+            if store.tabs.count > 1 {
+                BrowserTabStrip()
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 8)
+            }
             BrowserContent(host: .panel)
         }
         .background(Color.black)

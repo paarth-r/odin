@@ -59,15 +59,10 @@ enum BrowserAddress {
     }
 }
 
-/// One browser for the whole app. The same web view is handed between the
-/// notch tab and the floating panel, so popping out keeps the page, its scroll
-/// position and its session exactly as they were.
+/// One page: a web view plus the state the toolbar and tab strip show for it.
 @MainActor
-final class BrowserStore: NSObject, ObservableObject {
-    static let shared = BrowserStore()
-
-    enum Host { case notch, panel }
-
+final class BrowserTab: NSObject, ObservableObject, Identifiable {
+    let id = UUID()
     let webView: BrowserWebView
 
     @Published private(set) var url: URL?
@@ -77,26 +72,27 @@ final class BrowserStore: NSObject, ObservableObject {
     @Published private(set) var canGoBack = false
     @Published private(set) var canGoForward = false
     @Published private(set) var errorMessage: String?
-    /// False until the first navigation, so both hosts can show a start page.
+    /// False until the first navigation, so a new tab shows the start page.
     @Published private(set) var hasPage = false
-    @Published private(set) var isPoppedOut = false
-    /// Bumped to ask the visible address bar to take focus.
-    @Published private(set) var addressFocusRequest = 0
-
-    var host: Host { isPoppedOut ? .panel : .notch }
 
     private var observations: [NSKeyValueObservation] = []
 
-    private override init() {
-        let configuration = WKWebViewConfiguration()
-        // Sites sniff the user agent; without a Safari token many serve a
-        // degraded or "unsupported browser" page.
-        configuration.applicationNameForUserAgent = "Version/18.0 Safari/605.1.15"
+    /// What the tab strip shows.
+    var displayTitle: String {
+        if !title.isEmpty { return title }
+        if let host = url?.host { return host }
+        return "New Tab"
+    }
+
+    /// `configuration` is supplied by WebKit when a page opens a new window,
+    /// and must be used as given for the opener relationship to work.
+    init(configuration: WKWebViewConfiguration? = nil, uiDelegate: WKUIDelegate) {
+        let configuration = configuration ?? Self.makeConfiguration()
         webView = BrowserWebView(frame: .zero, configuration: configuration)
         super.init()
 
         webView.navigationDelegate = self
-        webView.uiDelegate = self
+        webView.uiDelegate = uiDelegate
         webView.allowsBackForwardNavigationGestures = true
         webView.allowsMagnification = true
         #if DEBUG
@@ -125,7 +121,16 @@ final class BrowserStore: NSObject, ObservableObject {
         ]
     }
 
-    // MARK: Navigation
+    private static func makeConfiguration() -> WKWebViewConfiguration {
+        let configuration = WKWebViewConfiguration()
+        // The persistent store keeps cookies and site data on disk, shared by
+        // every tab, so logins survive closing a tab or relaunching the app.
+        configuration.websiteDataStore = .default()
+        // Sites sniff the user agent; without a Safari token many serve a
+        // degraded or "unsupported browser" page.
+        configuration.applicationNameForUserAgent = "Version/18.0 Safari/605.1.15"
+        return configuration
+    }
 
     func load(_ input: String) {
         guard let url = BrowserAddress.resolve(input) else { return }
@@ -133,6 +138,9 @@ final class BrowserStore: NSObject, ObservableObject {
         hasPage = true
         webView.load(URLRequest(url: url))
     }
+
+    /// A tab WebKit opened for a page starts loading on its own.
+    func markOpenedByPage() { hasPage = true }
 
     func goBack() { errorMessage = nil; webView.goBack() }
     func goForward() { errorMessage = nil; webView.goForward() }
@@ -151,31 +159,9 @@ final class BrowserStore: NSObject, ObservableObject {
     }
 
     func resetZoom() { webView.pageZoom = 1 }
-
-    func focusAddressBar() { addressFocusRequest += 1 }
-
-    // MARK: Pop out
-
-    func popOut() {
-        guard !isPoppedOut else { return }
-        webView.removeFromSuperview()
-        isPoppedOut = true
-        BrowserPanelController.shared.show()
-    }
-
-    /// Sends the page back to the notch tab and hides the floating panel.
-    func dock() {
-        guard isPoppedOut else { return }
-        webView.removeFromSuperview()
-        isPoppedOut = false
-        BrowserPanelController.shared.hide()
-        BoringViewCoordinator.shared.currentView = .browser
-    }
 }
 
-// MARK: - WKNavigationDelegate
-
-extension BrowserStore: WKNavigationDelegate {
+extension BrowserTab: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
         report(error)
     }
@@ -199,20 +185,160 @@ extension BrowserStore: WKNavigationDelegate {
     }
 }
 
+/// One browser for the whole app. Its tabs' web views are handed between the
+/// notch tab and the floating panel, so popping out keeps every page, its
+/// scroll position and its session exactly as they were.
+@MainActor
+final class BrowserStore: NSObject, ObservableObject {
+    static let shared = BrowserStore()
+
+    enum Host { case notch, panel }
+
+    @Published private(set) var tabs: [BrowserTab] = []
+    @Published private(set) var activeID = UUID()
+    @Published private(set) var isPoppedOut = false
+    /// Bumped to ask the visible address bar to take focus.
+    @Published private(set) var addressFocusRequest = 0
+
+    var host: Host { isPoppedOut ? .panel : .notch }
+
+    /// The selected tab. There is always at least one.
+    var active: BrowserTab {
+        tabs.first { $0.id == activeID } ?? tabs[0]
+    }
+
+    private var tabObservers: [UUID: AnyCancellable] = [:]
+
+    private override init() {
+        super.init()
+        let tab = BrowserTab(uiDelegate: self)
+        adopt(tab, at: 0)
+        activeID = tab.id
+    }
+
+    // MARK: Tabs
+
+    /// Opens a tab next to the current one and selects it.
+    @discardableResult
+    func newTab(loading input: String? = nil) -> BrowserTab {
+        let tab = BrowserTab(uiDelegate: self)
+        insertAfterActive(tab)
+        if let input {
+            tab.load(input)
+        } else {
+            focusAddressBar()
+        }
+        return tab
+    }
+
+    func select(_ id: UUID) {
+        guard tabs.contains(where: { $0.id == id }) else { return }
+        activeID = id
+    }
+
+    /// Cmd-1 through Cmd-8 pick by position; Cmd-9 is always the last tab.
+    func select(position: Int) {
+        guard !tabs.isEmpty else { return }
+        let index = position >= 9 ? tabs.count - 1 : position - 1
+        guard tabs.indices.contains(index) else { return }
+        activeID = tabs[index].id
+    }
+
+    func selectAdjacent(_ offset: Int) {
+        guard let index = tabs.firstIndex(where: { $0.id == activeID }) else { return }
+        activeID = tabs[(index + offset + tabs.count) % tabs.count].id
+    }
+
+    func close(_ id: UUID) {
+        guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
+
+        if tabs.count == 1 {
+            // Closing the last tab leaves a blank one; closing that blank one
+            // from the floating window sends the browser back to the notch.
+            if !tabs[0].hasPage {
+                if isPoppedOut { dock() }
+                return
+            }
+            let blank = BrowserTab(uiDelegate: self)
+            adopt(blank, at: 1)
+            activeID = blank.id
+        } else if id == activeID {
+            activeID = tabs[index == tabs.count - 1 ? index - 1 : index + 1].id
+        }
+
+        let closed = tabs.remove(at: index)
+        tabObservers[closed.id] = nil
+        closed.webView.stopLoading()
+        closed.webView.removeFromSuperview()
+    }
+
+    private func insertAfterActive(_ tab: BrowserTab) {
+        let index = (tabs.firstIndex { $0.id == activeID } ?? tabs.count - 1) + 1
+        adopt(tab, at: index)
+        activeID = tab.id
+    }
+
+    private func adopt(_ tab: BrowserTab, at index: Int) {
+        // Re-publish tab changes so views observing the store stay current.
+        tabObservers[tab.id] = tab.objectWillChange.sink { [weak self] _ in
+            self?.objectWillChange.send()
+        }
+        tabs.insert(tab, at: min(index, tabs.count))
+    }
+
+    // MARK: Navigation (active tab)
+
+    func load(_ input: String) { active.load(input) }
+    func goBack() { active.goBack() }
+    func goForward() { active.goForward() }
+    func reloadOrStop() { active.reloadOrStop() }
+    func zoom(by step: Double) { active.zoom(by: step) }
+    func resetZoom() { active.resetZoom() }
+
+    func focusAddressBar() { addressFocusRequest += 1 }
+
+    // MARK: Pop out
+
+    func popOut() {
+        guard !isPoppedOut else { return }
+        detachWebViews()
+        isPoppedOut = true
+        BrowserPanelController.shared.show()
+    }
+
+    /// Sends the browser back to the notch tab and hides the floating panel.
+    func dock() {
+        guard isPoppedOut else { return }
+        detachWebViews()
+        isPoppedOut = false
+        BrowserPanelController.shared.hide()
+        BoringViewCoordinator.shared.currentView = .browser
+    }
+
+    /// A view can only live in one window, so the old host lets go first.
+    private func detachWebViews() {
+        tabs.forEach { $0.webView.removeFromSuperview() }
+    }
+}
+
 // MARK: - WKUIDelegate
 
 extension BrowserStore: WKUIDelegate {
-    /// There are no tabs, so links that ask for a new window open in place.
+    /// Links that ask for a new window open in a new tab.
     func webView(
         _ webView: WKWebView,
         createWebViewWith configuration: WKWebViewConfiguration,
         for navigationAction: WKNavigationAction,
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
-        if navigationAction.targetFrame == nil {
-            webView.load(navigationAction.request)
-        }
-        return nil
+        let tab = BrowserTab(configuration: configuration, uiDelegate: self)
+        tab.markOpenedByPage()
+        insertAfterActive(tab)
+        return tab.webView
+    }
+
+    func webViewDidClose(_ webView: WKWebView) {
+        if let tab = tabs.first(where: { $0.webView === webView }) { close(tab.id) }
     }
 
     func webView(

@@ -16,6 +16,9 @@ struct NotchBrowserView: View {
                     // The page now lives in the panel; get the notch out of its way.
                     vm.close()
                 }
+                if store.tabs.count > 1 {
+                    BrowserTabStrip()
+                }
                 BrowserContent(host: .notch)
             }
         }
@@ -24,7 +27,7 @@ struct NotchBrowserView: View {
         .simultaneousGesture(TapGesture().onEnded { claimKeyStatus(for: hostWindow) })
         .background(WindowAccessor(window: $hostWindow))
         .onAppear {
-            guard !store.hasPage, !store.isPoppedOut else { return }
+            guard !store.active.hasPage, !store.isPoppedOut else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                 store.focusAddressBar()
             }
@@ -42,8 +45,8 @@ struct NotchBrowserView: View {
             Text("Browser is in a floating window")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(.white)
-            if !store.title.isEmpty {
-                Text(store.title)
+            if store.active.hasPage {
+                Text(store.tabs.count > 1 ? "\(store.tabs.count) tabs" : store.active.displayTitle)
                     .font(.system(size: 10))
                     .foregroundStyle(.white.opacity(0.4))
                     .lineLimit(1)
