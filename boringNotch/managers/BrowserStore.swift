@@ -5,6 +5,8 @@ import WebKit
 /// Turns whatever was typed in the address bar into something loadable.
 enum BrowserAddress {
     static let searchTemplate = "https://www.google.com/search?q="
+    /// What a new tab opens to.
+    static let home = "https://www.google.com/"
 
     static func resolve(_ raw: String) -> URL? {
         let input = raw.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -139,6 +141,19 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable {
         webView.load(URLRequest(url: url))
     }
 
+    /// Loads the home page into a tab that has not been anywhere yet. Called
+    /// when the tab first comes on screen rather than when it is created, so
+    /// launching the app does not hit the network for a browser nobody opened.
+    func loadHomeIfBlank() {
+        guard !hasPage else { return }
+        load(BrowserAddress.home)
+    }
+
+    /// Still sitting on the home page it opened to.
+    var isFresh: Bool {
+        !hasPage || (!canGoBack && webView.url?.absoluteString == BrowserAddress.home)
+    }
+
     /// A tab WebKit opened for a page starts loading on its own.
     func markOpenedByPage() { hasPage = true }
 
@@ -259,9 +274,9 @@ final class BrowserStore: NSObject, ObservableObject {
         guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
 
         if tabs.count == 1 {
-            // Closing the last tab leaves a blank one; closing that blank one
-            // from the floating window sends the browser back to the notch.
-            if !tabs[0].hasPage {
+            // Closing the last tab leaves a fresh one on the home page; closing
+            // that from the floating window sends the browser back to the notch.
+            if tabs[0].isFresh {
                 if isPoppedOut { dock() }
                 return
             }

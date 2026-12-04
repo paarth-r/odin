@@ -28,6 +28,7 @@ odinv2 extends the functionality of your MacBook's notch, providing an elegant a
 
 ### Browser
 - **Web in the Notch** - A full WebKit browser as its own tab, with back, forward, reload, an address bar that also searches, and a load progress line
+- **Home Page** - New tabs open to google.com
 - **Tabs** - Open several pages at once; the tab strip appears once there is more than one, and links that ask for a new window open in a new tab
 - **Pop Out** - Move the browser into a resizable floating window that can stay on top of everything, then send it back to the notch; pages, scroll positions and tabs carry over both ways
 - **Still an Agent App** - The floating window takes keyboard focus without activating odinv2, so there is no Dock icon or menu bar at any point
@@ -147,7 +148,7 @@ The browser has its own fixed set:
 | Cmd-R | Reload, or stop while loading |
 | Cmd-Plus / Cmd-Minus / Cmd-0 | Zoom in / out / reset |
 
-Closing the last blank tab in the floating window returns the browser to the notch.
+Closing the last tab while it is still on its home page, in the floating window, returns the browser to the notch.
 
 ## Architecture
 

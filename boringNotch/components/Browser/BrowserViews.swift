@@ -543,6 +543,9 @@ struct BrowserContent: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
         .onTapGesture { store.focusAddressBar() }
+        // Only shown for the instant before a new tab's home page starts.
+        .onAppear { store.active.loadHomeIfBlank() }
+        .onChange(of: store.activeID) { _, _ in store.active.loadHomeIfBlank() }
     }
 
     private func errorState(_ message: String) -> some View {
