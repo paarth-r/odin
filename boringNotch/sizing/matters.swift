@@ -17,6 +17,14 @@ var chatNotchSize: CGSize {
         height: min(680, visible.height - 40)
     )
 }
+/// The browser wants as much room as a page needs, within the screen.
+var browserNotchSize: CGSize {
+    let visible = NSScreen.main?.visibleFrame.size ?? .init(width: 1440, height: 900)
+    return .init(
+        width: min(1040, visible.width - 80),
+        height: min(720, visible.height - 40)
+    )
+}
 let cornerRadiusInsets: (opened: (top: CGFloat, bottom: CGFloat), closed: (top: CGFloat, bottom: CGFloat)) = (opened: (top: 19, bottom: 24), closed: (top: 6, bottom: 14))
 let chatCornerRadius: CGFloat = 20
 

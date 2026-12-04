@@ -46,7 +46,7 @@ struct ContentView: View {
                 .padding([.horizontal, .bottom], vm.notchState == .open ? 12 : 0)
                 .background(.black)
                 .mask {
-                    if vm.notchState == .open && coordinator.currentView == .chat {
+                    if vm.notchState == .open && coordinator.currentView.isScrollingSurface {
                         // Same shape family as the other tabs: concave top
                         // corners that flare outward into the menu bar. A plain
                         // RoundedRectangle curved inward and broke the join.
@@ -184,8 +184,8 @@ struct ContentView: View {
         }
         .padding(.bottom, 8)
         .frame(
-            maxWidth: coordinator.currentView == .chat ? chatNotchSize.width : openNotchSize.width,
-            maxHeight: coordinator.currentView == .chat ? chatNotchSize.height : openNotchSize.height,
+            maxWidth: coordinator.currentView.openSize.width,
+            maxHeight: coordinator.currentView.openSize.height,
             alignment: .top
         )
         .shadow(
@@ -245,7 +245,7 @@ struct ContentView: View {
                       } else if vm.notchState == .open {
                           BoringHeader()
                               .frame(height: max(24, vm.effectiveClosedNotchHeight))
-                              .blur(radius: coordinator.currentView == .chat ? 0 : (abs(gestureProgress) > 0.3 ? min(abs(gestureProgress), 8) : 0))
+                              .blur(radius: coordinator.currentView.isScrollingSurface ? 0 : (abs(gestureProgress) > 0.3 ? min(abs(gestureProgress), 8) : 0))
                               .animation(.spring(response: 1, dampingFraction: 1, blendDuration: 0.8), value: vm.notchState)
                        } else {
                            Rectangle().fill(.clear).frame(width: vm.closedNotchSize.width - 20, height: vm.effectiveClosedNotchHeight)
@@ -291,13 +291,15 @@ struct ContentView: View {
                         NotchShelfView()
                     case .chat:
                         NotchChatView()
+                    case .browser:
+                        NotchBrowserView()
                     }
                 }
             }
             .zIndex(1)
             .allowsHitTesting(vm.notchState == .open)
-            .blur(radius: (coordinator.currentView == .chat ? 0 : (abs(gestureProgress) > 0.3 ? min(abs(gestureProgress), 8) : 0)))
-            .opacity(coordinator.currentView == .chat ? 1 : (abs(gestureProgress) > 0.3 ? min(abs(gestureProgress * 2), 0.8) : 1))
+            .blur(radius: (coordinator.currentView.isScrollingSurface ? 0 : (abs(gestureProgress) > 0.3 ? min(abs(gestureProgress), 8) : 0)))
+            .opacity(coordinator.currentView.isScrollingSurface ? 1 : (abs(gestureProgress) > 0.3 ? min(abs(gestureProgress * 2), 0.8) : 1))
         }
     }
 
@@ -545,7 +547,7 @@ struct ContentView: View {
         // Chat is a scrolling surface: a scroll up over the transcript is
         // indistinguishable from a close-swipe, so it drove gestureProgress
         // (and its blur) and could close the notch mid-read.
-        guard coordinator.currentView != .chat else { return }
+        guard !coordinator.currentView.isScrollingSurface else { return }
 
         if vm.notchState == .open && !vm.isHoveringCalendar {
             withAnimation(.smooth) {
