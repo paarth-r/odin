@@ -16,6 +16,7 @@ struct NotchBrowserView: View {
                     // The page now lives in the panel; get the notch out of its way.
                     vm.close()
                 }
+                .zIndex(1)
                 if store.tabs.count > 1 {
                     BrowserTabStrip()
                 }

@@ -124,6 +124,12 @@ struct BrowserAddressField: NSViewRepresentable {
     let focusRequest: Int
     @Binding var isEditing: Bool
     let onSubmit: (String) -> Void
+    /// Fires as the user types, to drive suggestions.
+    var onTextChange: (String) -> Void = { _ in }
+    /// Up/down arrows. Return true if a suggestion list consumed the key.
+    var onMove: (Int) -> Bool = { _ in false }
+    /// Escape. Return true if it only dismissed suggestions.
+    var onDismiss: () -> Bool = { false }
 
     final class Field: NSTextField {
         var onWillFocus: (() -> Void)?
@@ -163,6 +169,11 @@ struct BrowserAddressField: NSViewRepresentable {
             DispatchQueue.main.async { self.parent.isEditing = true }
         }
 
+        func controlTextDidChange(_ notification: Notification) {
+            guard let field = notification.object as? NSTextField else { return }
+            parent.onTextChange(field.stringValue)
+        }
+
         func controlTextDidEndEditing(_ notification: Notification) {
             editing = false
             (notification.object as? NSTextField)?.stringValue = parent.displayText
@@ -176,7 +187,13 @@ struct BrowserAddressField: NSViewRepresentable {
                 control.window?.makeFirstResponder(nil)
                 parent.onSubmit(text)
                 return true
+            case #selector(NSResponder.moveDown(_:)):
+                return parent.onMove(1)
+            case #selector(NSResponder.moveUp(_:)):
+                return parent.onMove(-1)
             case #selector(NSResponder.cancelOperation(_:)):
+                // First Escape closes the suggestions, the second leaves the field.
+                if parent.onDismiss() { return true }
                 control.abortEditing()
                 control.window?.makeFirstResponder(nil)
                 controlDidAbort(control)
@@ -280,6 +297,7 @@ struct BrowserToolbar: View {
 
     @ObservedObject private var store = BrowserStore.shared
     @State private var isEditing = false
+    @StateObject private var suggestions = BrowserSuggestionModel()
     @State private var isPinned = BrowserPanelController.shared.isPinned
 
     private var isPanel: Bool { host == .panel }
@@ -338,7 +356,23 @@ struct BrowserToolbar: View {
                 isActiveHost: store.host == host,
                 focusRequest: store.addressFocusRequest,
                 isEditing: $isEditing,
-                onSubmit: { store.load($0) }
+                onSubmit: { text in
+                    // A highlighted suggestion wins over the typed text.
+                    let target = suggestions.selected?.target ?? text
+                    suggestions.clear()
+                    store.load(target)
+                },
+                onTextChange: { suggestions.update(for: $0) },
+                onMove: { offset in
+                    guard !suggestions.items.isEmpty else { return false }
+                    suggestions.move(offset)
+                    return true
+                },
+                onDismiss: {
+                    guard !suggestions.items.isEmpty else { return false }
+                    suggestions.clear()
+                    return true
+                }
             )
         }
         .padding(.horizontal, 10)
@@ -352,6 +386,27 @@ struct BrowserToolbar: View {
                 .strokeBorder(.white.opacity(isEditing ? 0.28 : 0), lineWidth: 1)
         )
         .animation(.easeOut(duration: 0.15), value: isEditing)
+        // Drawn inline rather than as a popover: a popover is its own window,
+        // which would take focus from the notch and collapse it.
+        .overlay(alignment: .top) {
+            if isEditing && !suggestions.items.isEmpty {
+                BrowserSuggestionList(model: suggestions) { item in
+                    suggestions.clear()
+                    NSApp.keyWindow?.makeFirstResponder(nil)
+                    store.load(item.target)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .offset(y: 34)
+                .transition(.opacity)
+            }
+        }
+        .onChange(of: isEditing) { _, editing in
+            guard !editing else { return }
+            // Delayed so a click on a row lands before the list goes away.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                if !isEditing { suggestions.clear() }
+            }
+        }
     }
 
     private var addressIcon: String {

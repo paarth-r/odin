@@ -31,6 +31,7 @@ odinv2 extends the functionality of your MacBook's notch, providing an elegant a
 - **Tabs** - Open several pages at once; the tab strip appears once there is more than one, and links that ask for a new window open in a new tab
 - **Pop Out** - Move the browser into a resizable floating window that can stay on top of everything, then send it back to the notch; pages, scroll positions and tabs carry over both ways
 - **Still an Agent App** - The floating window takes keyboard focus without activating odinv2, so there is no Dock icon or menu bar at any point
+- **Autocomplete** - The address bar suggests pages you have visited (kept locally) and live search suggestions as you type; arrow keys pick one, Escape dismisses. Search suggestions send what you type to Google; typed addresses are not sent
 - **Saved Logins** - Cookies and site data are stored on disk and shared by every tab, so sign-ins survive closing a tab or relaunching
 
 ### 📚 File Management

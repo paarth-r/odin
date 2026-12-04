@@ -174,6 +174,12 @@ extension BrowserTab: WKNavigationDelegate {
         errorMessage = nil
     }
 
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if let url = webView.url {
+            BrowserHistory.shared.record(url: url, title: webView.title ?? "")
+        }
+    }
+
     private func report(_ error: Error) {
         let nsError = error as NSError
         // Cancelled loads (stop button, a redirect superseding a request) are

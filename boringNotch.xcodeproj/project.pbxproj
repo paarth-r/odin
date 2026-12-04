@@ -90,6 +90,7 @@
 		AA00000B2EFFFFFFFF00000B /* NotchBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000A2EFFFFFFFF00000A /* NotchBrowserView.swift */; };
 		AA00000D2EFFFFFFFF00000D /* BrowserViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000C2EFFFFFFFF00000C /* BrowserViews.swift */; };
 		AA00000F2EFFFFFFFF00000F /* BrowserPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000E2EFFFFFFFF00000E /* BrowserPanel.swift */; };
+		AA0000122EFFFFFFFF000012 /* BrowserSuggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000112EFFFFFFFF000011 /* BrowserSuggestions.swift */; };
 		B10348D92C74E56000475897 /* ConditionalModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10348D82C74E56000475897 /* ConditionalModifier.swift */; };
 		B10A848A2C7BCC940088BFFC /* AirDropView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10A84892C7BCC940088BFFC /* AirDropView.swift */; };
 		B10A848C2C7BCD150088BFFC /* AirDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10A848B2C7BCD150088BFFC /* AirDrop.swift */; };
@@ -226,6 +227,7 @@
 		AA00000A2EFFFFFFFF00000A /* NotchBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchBrowserView.swift; sourceTree = "<group>"; };
 		AA00000C2EFFFFFFFF00000C /* BrowserViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserViews.swift; sourceTree = "<group>"; };
 		AA00000E2EFFFFFFFF00000E /* BrowserPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserPanel.swift; sourceTree = "<group>"; };
+		AA0000112EFFFFFFFF000011 /* BrowserSuggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserSuggestions.swift; sourceTree = "<group>"; };
 		B10348D82C74E56000475897 /* ConditionalModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditionalModifier.swift; sourceTree = "<group>"; };
 		B10A84892C7BCC940088BFFC /* AirDropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirDropView.swift; sourceTree = "<group>"; };
 		B10A848B2C7BCD150088BFFC /* AirDrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AirDrop.swift; sourceTree = "<group>"; };
@@ -580,6 +582,7 @@
 			children = (
 				AA00000C2EFFFFFFFF00000C /* BrowserViews.swift */,
 				AA00000E2EFFFFFFFF00000E /* BrowserPanel.swift */,
+				AA0000112EFFFFFFFF000011 /* BrowserSuggestions.swift */,
 			);
 			path = Browser;
 			sourceTree = "<group>";
@@ -791,6 +794,7 @@
 				AA00000B2EFFFFFFFF00000B /* NotchBrowserView.swift in Sources */,
 				AA00000D2EFFFFFFFF00000D /* BrowserViews.swift in Sources */,
 				AA00000F2EFFFFFFFF00000F /* BrowserPanel.swift in Sources */,
+				AA0000122EFFFFFFFF000012 /* BrowserSuggestions.swift in Sources */,
 				B172AAC02C95DA0B001623F1 /* InlineHUD.swift in Sources */,
 				14E9FEAA2C70BF610062E83F /* DownloadView.swift in Sources */,
 				B1B112912C6A572100093D8F /* EditPanelView.swift in Sources */,
