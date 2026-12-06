@@ -118,10 +118,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             defer: false
         )
 
-        window.contentView = NSHostingView(
+        let hostingView = NSHostingView(
             rootView: ContentView()
                 .environmentObject(viewModel)
         )
+        // By default a hosting view pushes its content's min/max size onto the
+        // window. When a large tab (browser, chat) gives way to a smaller one,
+        // AppKit then shrinks the panel itself, keeping its left edge where it
+        // was, so the notch ended up left of centre. This panel is sized and
+        // positioned only by resizeNotchWindow.
+        hostingView.sizingOptions = []
+        window.contentView = hostingView
 
         // The panel was previously created at openNotchSize and never resized,
         // so any view wanting more room (chat) was silently clipped to 640x190.
@@ -140,7 +147,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 )
                 let key = ObjectIdentifier(window)
                 self.notchShrinkWorkItems[key]?.cancel()
-                guard window.frame.size != target else { return }
+                // Compare the whole frame, not just the size: a panel of the
+                // right size in the wrong place still needs moving.
+                guard window.frame != self.notchFrame(for: target, on: screen) else { return }
 
                 // Grow immediately, shrink only after SwiftUI's spring settles.
                 // The panel must never be smaller than the content mid-animation
@@ -163,18 +172,19 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Resizes a notch panel, keeping it pinned to the top centre of its screen.
     private func resizeNotchWindow(_ window: NSWindow, to size: CGSize, on screen: NSScreen) {
+        window.setFrame(notchFrame(for: size, on: screen), display: true, animate: false)
+    }
+
+    /// Where a notch panel of this size sits: top centre of its screen.
+    private func notchFrame(for size: CGSize, on screen: NSScreen) -> NSRect {
         let screenFrame = screen.frame
         // Round to whole points. A fractional origin puts the layer on a
         // half-pixel boundary, which makes the whole panel render soft.
-        window.setFrame(
-            NSRect(
-                x: (screenFrame.origin.x + (screenFrame.width - size.width) / 2).rounded(),
-                y: (screenFrame.origin.y + screenFrame.height - size.height).rounded(),
-                width: size.width.rounded(),
-                height: size.height.rounded()
-            ),
-            display: true,
-            animate: false
+        return NSRect(
+            x: (screenFrame.origin.x + (screenFrame.width - size.width) / 2).rounded(),
+            y: (screenFrame.origin.y + screenFrame.height - size.height).rounded(),
+            width: size.width.rounded(),
+            height: size.height.rounded()
         )
     }
 
