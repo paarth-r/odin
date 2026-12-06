@@ -120,6 +120,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let hostingView = NSHostingView(
             rootView: ContentView()
+                // The panel is often larger than the notch (it stays big for a
+                // moment while a large tab closes). Pin the notch to the top
+                // edge or it gets centred in the spare room and drops down
+                // the screen until the panel catches up.
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .environmentObject(viewModel)
         )
         // By default a hosting view pushes its content's min/max size onto the
